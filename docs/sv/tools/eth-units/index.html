@@ -147,7 +147,7 @@
     </header>
     <main>
       <h1>Omvandlare från wei till ETH och gwei</h1>
-      <p class="lede">En ETH är 1 000 000 000 gwei, vilket är 1 000 000 000 000 000 000 (10<sup>18</sup>) wei. För att göra om wei till ETH flyttar du decimaltecknet 18 steg åt vänster, och för att göra om gwei till ETH flyttar du det 9 steg. Skriv in ett belopp i valfri Ethereum-enhet nedan och se det i alla andra, uträknat med heltal så att ingen siffra avrundas. Inget du skriver lämnar den här sidan.</p>
+      <p class="lede">En ETH motsvarar 1 000 000 000 gwei, eller 1 000 000 000 000 000 000 (10<sup>18</sup>) wei. Flytta decimaltecknet 18 steg åt vänster för att omvandla wei till ETH, eller 9 steg åt vänster från gwei till ETH. Skriv in ett värde i valfri Ethereum-enhet nedan för att få exakta omvandlingar med heltal, helt utan avrundning. Allt stannar i din webbläsare.</p>
 
       <div class="row">
         <div>
@@ -173,30 +173,30 @@
       </table>
 
       <h2>Så fungerar omvandlingen</h2>
-      <p>Allt på kedjan räknas i wei, den minsta enheten. En ether är 10<sup>18</sup> wei och en gwei är 10<sup>9</sup> wei, så att omvandla är att flytta ett decimaltecken. Den här sidan läser det du skriver som en decimalsträng, gör om den till ett helt antal wei med BigInt och skriver ut varje enhet genom att placera decimaltecknet i det heltalet. Den använder aldrig flyttal, som inte kan rymma 18 decimaler: i JavaScript är <code>0.1 + 0.2</code> redan <code>0.30000000000000004</code>.</p>
-      <p>Ett belopp med fler decimaler än enheten tillåter, till exempel 0,5 wei, är inte ett helt antal wei och avvisas i stället för att avrundas. Kommatecken, mellanslag och understreck i talet ignoreras.</p>
-      <p>Namn: kwei är 10<sup>3</sup> wei (babbage), mwei är 10<sup>6</sup> (lovelace), szabo är 10<sup>12</sup> och finney är 10<sup>15</sup>. Plånböcker och blockutforskare visar oftast gwei för gaspriser och ETH för saldon.</p>
+      <p>Värden på blockkedjan lagras alltid i wei, den minsta Ethereum-enheten. En ether är 10<sup>18</sup> wei och en gwei är 10<sup>9</sup> wei, så omvandling mellan enheter handlar bara om att flytta decimaltecknet. Det här verktyget tolkar det du skriver in som en decimalsträng, omvandlar det till ett exakt antal wei i BigInt och sätter tillbaka decimaltecknet för varje rad. Flyttalsmatematik rör aldrig talet, eftersom flyttal tappar precision långt före 18 decimaler: i JavaScript ger <code>0.1 + 0.2</code> redan <code>0.30000000000000004</code>.</p>
+      <p>Om du anger fler decimaler än en enhet stöder, som 0.5 wei, avvisar verktyget värdet i stället för att avrunda i tysthet. Kommatecken, mellanslag och understreck tas bort automatiskt.</p>
+      <p>De mindre vanliga enheterna är kwei på 10<sup>3</sup> wei (babbage), mwei på 10<sup>6</sup> (lovelace), szabo på 10<sup>12</sup> och finney på 10<sup>15</sup>. I praktiken håller sig plånböcker och blockutforskare till gwei för gaspriser och ETH för saldon.</p>
 
       <h2>Uträknade exempel</h2>
-      <p>Jag har kört vart och ett av dessa genom den här sidans egen omvandlingskod den 10 november 2026, och du kan skriva in vilket som helst av dem i rutan ovan.</p>
+      <p>Jag kontrollerade vart och ett av de här exemplen i omvandlaren den 10 november 2026; klistra in vilket som helst av dem ovan för att verifiera.</p>
       <ul>
         <li><strong>1 gwei i ETH:</strong> 0.000000001 ETH.</li>
-        <li><strong>30 gwei i ETH:</strong> 0.00000003 ETH, ett gaspris som du kan se en hektisk dag.</li>
-        <li><strong>1 500 000 000 000 000 wei i ETH:</strong> 0.0015 ETH, vilket är 1 500 000 gwei.</li>
-        <li><strong>0.05 ETH i gwei:</strong> 50 000 000 gwei, eller 50 000 000 000 000 000 wei.</li>
-        <li><strong>En vanlig ETH-överföring till 30 gwei:</strong> den använder 21 000 gas, och 21 000 × 30 gwei är 630 000 gwei, vilket är 0.00063 ETH.</li>
+        <li><strong>30 gwei i ETH:</strong> 0.00000003 ETH (ett typiskt gaspris när nätverket är hårt belastat).</li>
+        <li><strong>1 500 000 000 000 000 wei i ETH:</strong> 0.0015 ETH, eller 1 500 000 gwei.</li>
+        <li><strong>0.05 ETH i gwei:</strong> 50 000 000 gwei, vilket är 50 000 000 000 000 000 wei.</li>
+        <li><strong>En standardöverföring av ETH vid 30 gwei:</strong> 21 000 gas × 30 gwei blir 630 000 gwei, eller 0.00063 ETH.</li>
       </ul>
-      <p>Avgiftsexemplet fungerar eftersom gaspriser anges i gwei per gasenhet: multiplicera använd gas med priset för att få avgiften i gwei och flytta sedan decimaltecknet 9 steg för att få ETH.</p>
+      <p>Gaspriser anges i gwei per gasenhet, så multiplicera använd gas med priset i gwei och flytta decimaltecknet 9 steg åt vänster för att få ETH.</p>
 
       <h2>Kontrollera kontrollsumman för en adress</h2>
-      <p>En Ethereum-adress består av 40 hexadecimala siffror. <a href="https://eips.ethereum.org/EIPS/eip-55">EIP-55</a> skriver några av dess bokstäver med versaler, valda utifrån Keccak-256-hashen av adressen med gemener, så att ett felskrivet tecken med stor sannolikhet upptäcks. Klistra in en adress för att se dess korrekta form och om din stämmer.</p>
+      <p>Ethereum-adresser består av 40 hexadecimala tecken. <a href="https://eips.ethereum.org/EIPS/eip-55">EIP-55</a> skriver vissa bokstäver med versaler utifrån Keccak-256-hashen av adressen i gemener, vilket fångar upp de flesta skrivfel i ett enskilt tecken. Klistra in en adress nedan för att kontrollera den och få versionen med kontrollsumma.</p>
       <label for="address">Adress</label>
       <input id="address" autocomplete="off" spellcheck="false" placeholder="0x…" />
       <p id="check" class="out" role="status"></p>
-      <p>En adress med bara gemener eller bara versaler har ingen kontrollsumma, så den rapporteras som okontrollerad och den form som har kontrollsumma visas så att du kan kopiera den. Hashen beräknas också i din webbläsare.</p>
+      <p>Adresser i enbart gemener eller enbart versaler saknar kontrollsumma, så de visas som okontrollerade, bredvid stavningen med kontrollsumma redo att kopiera. Keccak-256-hashen beräknas lokalt i din webbläsare.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> visar belopp så här: en Ethereum-plånbok med öppen källkod för Chrome, Android och Mac i cirka 3 200 rader TypeScript som du kan läsa.</p>
+        <p><strong>Plain Wallet</strong> använder samma exakta matematik i en Ethereum-plånbok med öppen källkod för Chrome, Android och Mac: cirka 3 200 rader TypeScript som du kan läsa själv.</p>
         <p><a href="/sv/?utm_source=tool&amp;utm_campaign=eth-units">Se Plain Wallet</a></p>
       </div>
     </main>

@@ -147,7 +147,7 @@
     </header>
     <main>
       <h1>Wei naar ETH en gwei omrekenen</h1>
-      <p class="lede">Eén ETH is 1 000 000 000 gwei, oftewel 1 000 000 000 000 000 000 (10<sup>18</sup>) wei. Om wei om te rekenen naar ETH verschuif je het decimaalteken 18 plaatsen naar links; voor gwei naar ETH zijn dat 9 plaatsen. Typ hieronder een bedrag in een Ethereum-eenheid en zie het in alle andere, uitgerekend met gehele getallen zodat geen enkel cijfer wordt afgerond. Niets wat je typt verlaat deze pagina.</p>
+      <p class="lede">Eén ETH is gelijk aan 1 000 000 000 gwei, oftewel 1 000 000 000 000 000 000 (10<sup>18</sup>) wei. Verschuif het decimaalteken 18 plaatsen naar links om wei naar ETH om te rekenen, of 9 plaatsen naar links van gwei naar ETH. Typ hieronder een bedrag in een willekeurige Ethereum-eenheid voor exacte omrekeningen met gehele getallen, zonder enige afronding. Alles blijft in je browser.</p>
 
       <div class="row">
         <div>
@@ -173,30 +173,30 @@
       </table>
 
       <h2>Hoe de omrekening werkt</h2>
-      <p>Alles op de chain wordt geteld in wei, de kleinste eenheid. Eén ether is 10<sup>18</sup> wei en één gwei is 10<sup>9</sup> wei, dus omrekenen is een decimaalteken verschuiven. Deze pagina leest wat je typt als decimale tekenreeks, zet die met BigInt om in een geheel aantal wei en toont elke eenheid door het decimaalteken in dat gehele getal te plaatsen. Er worden nooit floating-point-getallen gebruikt, want die kunnen geen 18 decimalen bevatten: in JavaScript is <code>0.1 + 0.2</code> al <code>0.30000000000000004</code>.</p>
-      <p>Een bedrag met meer decimalen dan de eenheid toestaat, zoals 0.5 wei, is geen geheel aantal wei en wordt geweigerd in plaats van afgerond. Komma's, spaties en underscores in het getal worden genegeerd.</p>
-      <p>Namen: kwei is 10<sup>3</sup> wei (babbage), mwei is 10<sup>6</sup> (lovelace), szabo is 10<sup>12</sup> en finney is 10<sup>15</sup>. Wallets en blockexplorers tonen meestal gwei voor gasprijzen en ETH voor saldo's.</p>
+      <p>On-chain waarden worden altijd opgeslagen in wei, de kleinste Ethereum-eenheid. Eén ether is 10<sup>18</sup> wei en één gwei is 10<sup>9</sup> wei, dus omrekenen tussen eenheden is simpelweg het verschuiven van een decimaalteken. Deze tool verwerkt je invoer als een decimale tekenreeks, zet die om naar een exact aantal wei in BigInt en zet het decimaalteken voor elke rij weer op de juiste plek. Floating-pointberekeningen komen er niet aan te pas, want floats verliezen hun precisie al ruim vóór 18 decimalen: in JavaScript geeft <code>0.1 + 0.2</code> al <code>0.30000000000000004</code>.</p>
+      <p>Voer je meer decimalen in dan een eenheid ondersteunt, zoals 0.5 wei, dan wijst de tool dat af in plaats van het stilletjes af te ronden. Komma's, spaties en underscores worden automatisch verwijderd.</p>
+      <p>De minder gebruikelijke eenheden zijn kwei voor 10<sup>3</sup> wei (babbage), mwei voor 10<sup>6</sup> (lovelace), szabo voor 10<sup>12</sup> en finney voor 10<sup>15</sup>. In de praktijk houden wallets en blockexplorers het bij gwei voor gasprijzen en ETH voor saldo's.</p>
 
       <h2>Uitgewerkte voorbeelden</h2>
-      <p>Ik heb elk van deze voorbeelden op 10 november 2026 door de eigen omrekencode van deze pagina gehaald, en je kunt ze allemaal zelf opnieuw intypen in het vak hierboven.</p>
+      <p>Ik heb elk van deze voorbeelden op 10 november 2026 door de omrekenaar gehaald; plak er hierboven een om het zelf na te gaan.</p>
       <ul>
         <li><strong>1 gwei in ETH:</strong> 0.000000001 ETH.</li>
-        <li><strong>30 gwei in ETH:</strong> 0.00000003 ETH, een gasprijs die je op een drukke dag kunt zien.</li>
+        <li><strong>30 gwei in ETH:</strong> 0.00000003 ETH (een typische gasprijs op een druk netwerk).</li>
         <li><strong>1 500 000 000 000 000 wei in ETH:</strong> 0.0015 ETH, oftewel 1 500 000 gwei.</li>
         <li><strong>0.05 ETH in gwei:</strong> 50 000 000 gwei, oftewel 50 000 000 000 000 000 wei.</li>
-        <li><strong>Een gewone ETH-transactie tegen 30 gwei:</strong> die verbruikt 21 000 gas, en 21 000 × 30 gwei is 630 000 gwei, oftewel 0.00063 ETH.</li>
+        <li><strong>Een standaard ETH-overboeking tegen 30 gwei:</strong> 21 000 gas × 30 gwei komt uit op 630 000 gwei, oftewel 0.00063 ETH.</li>
       </ul>
-      <p>Het voorbeeld met de kosten werkt doordat gasprijzen in gwei per eenheid gas worden genoemd: vermenigvuldig het verbruikte gas met de prijs om de kosten in gwei te krijgen en verschuif dan het decimaalteken 9 plaatsen om ETH te krijgen.</p>
+      <p>Gasprijzen worden opgegeven in gwei per eenheid gas, dus vermenigvuldig het verbruikte gas met de prijs in gwei en verschuif het decimaalteken 9 plaatsen naar links om ETH te krijgen.</p>
 
       <h2>Controleer de checksum van een adres</h2>
-      <p>Een Ethereum-adres bestaat uit 40 hexadecimale cijfers. <a href="https://eips.ethereum.org/EIPS/eip-55">EIP-55</a> schrijft sommige letters ervan met hoofdletters, gekozen op basis van de Keccak-256-hash van het adres in kleine letters, zodat een verkeerd getypt teken vrijwel zeker wordt opgemerkt. Plak een adres om de juiste schrijfwijze te zien en of die van jou overeenkomt.</p>
+      <p>Ethereum-adressen bestaan uit 40 hexadecimale tekens. <a href="https://eips.ethereum.org/EIPS/eip-55">EIP-55</a> zet bepaalde letters in hoofdletters op basis van de Keccak-256-hash van het adres in kleine letters, waarmee de meeste typefouten van één teken worden onderschept. Plak hieronder een adres om het te controleren en de versie met checksum te krijgen.</p>
       <label for="address">Adres</label>
       <input id="address" autocomplete="off" spellcheck="false" placeholder="0x…" />
       <p id="check" class="out" role="status"></p>
-      <p>Een adres in alleen kleine letters of alleen hoofdletters bevat geen checksum en wordt daarom als niet gecontroleerd gemeld, waarna de schrijfwijze met checksum wordt getoond om te kopiëren. De hash wordt ook in je browser berekend.</p>
+      <p>Adressen in alleen kleine letters of alleen hoofdletters hebben geen checksum; ze worden daarom als niet gecontroleerd weergegeven, met daarnaast de schrijfwijze met checksum klaar om te kopiëren. De Keccak-256-hash wordt lokaal in je browser berekend.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> toont bedragen zo: een open-source Ethereum-wallet voor Chrome, Android en Mac in zo'n 3.200 regels TypeScript die je kunt lezen.</p>
+        <p><strong>Plain Wallet</strong> gebruikt diezelfde exacte rekenmethode in een open-source Ethereum-wallet voor Chrome, Android en Mac: zo'n 3.200 regels TypeScript die je zelf kunt lezen.</p>
         <p><a href="/nl/?utm_source=tool&amp;utm_campaign=eth-units">Bekijk Plain Wallet</a></p>
       </div>
     </main>

@@ -147,7 +147,7 @@
     </header>
     <main>
       <h1>Wei 转 ETH 与 gwei 换算器</h1>
-      <p class="lede">1 个 ETH 等于 1,000,000,000 gwei，也就是 1,000,000,000,000,000,000（10<sup>18</sup>）wei。要把 wei 换算成 ETH，把小数点向左移 18 位；要把 gwei 换算成 ETH，则向左移 9 位。在下方输入任一以太坊单位的数额，即可看到它在所有其他单位下的数值，换算全部用整数完成，不会舍入任何一位数字。您输入的内容不会离开本页面。</p>
+      <p class="lede">1 ETH 等于 1,000,000,000 gwei，即 1,000,000,000,000,000,000（10<sup>18</sup>）wei。把小数点向左移 18 位就能将 wei 换算成 ETH，向左移 9 位就能将 gwei 换算成 ETH。在下方输入任意以太坊单位，即可获得精确的整数换算结果，绝不舍入。所有内容都留在您的浏览器中。</p>
 
       <div class="row">
         <div>
@@ -173,30 +173,30 @@
       </table>
 
       <h2>换算是如何进行的</h2>
-      <p>链上的一切都以 wei 计数，它是最小的单位。1 个 ether 等于 10<sup>18</sup> wei，1 个 gwei 等于 10<sup>9</sup> wei，所以换算其实就是移动小数点。本页面把您输入的内容当作十进制字符串读取，用 BigInt 转成整数个 wei，再通过在这个整数中放置小数点来显示每个单位。它从不使用浮点数，因为浮点数无法容纳 18 位小数：在 JavaScript 中，<code>0.1 + 0.2</code> 就已经是 <code>0.30000000000000004</code>。</p>
-      <p>小数位数超过该单位允许范围的数额，例如 0.5 wei，不是整数个 wei，会被拒绝而不是被舍入。数字中的逗号、空格和下划线会被忽略。</p>
-      <p>名称：kwei 是 10<sup>3</sup> wei（babbage），mwei 是 10<sup>6</sup>（lovelace），szabo 是 10<sup>12</sup>，finney 是 10<sup>15</sup>。钱包和区块浏览器通常用 gwei 显示 Gas 价格，用 ETH 显示余额。</p>
+      <p>链上数值始终以以太坊最小单位 wei 存储。1 ether 等于 10<sup>18</sup> wei，1 gwei 等于 10<sup>9</sup> wei，所以单位换算不过是移动小数点。本工具将您的输入解析为十进制字符串，换算成精确的 BigInt 整数 wei，再为每一行放回小数点。整个过程从不使用浮点运算，因为浮点数远在 18 位小数之前就会丢失精度：在 JavaScript 中，<code>0.1 + 0.2</code> 就已经得到 <code>0.30000000000000004</code>。</p>
+      <p>如果您输入的小数位数超出该单位所支持的范围（例如 0.5 wei），工具会直接拒绝，而不会悄悄舍入。数字中的逗号、空格和下划线会自动去除。</p>
+      <p>不太常用的单位有：kwei 为 10<sup>3</sup> wei（babbage），mwei 为 10<sup>6</sup>（lovelace），szabo 为 10<sup>12</sup>，finney 为 10<sup>15</sup>。实际使用中，钱包和区块浏览器基本都用 gwei 表示 Gas 价格，用 ETH 表示余额。</p>
 
       <h2>算例</h2>
-      <p>下面每一个算例，我都在 2026年11月10日 用本页面自己的换算代码跑过一遍，您也可以在上方的输入框里重新输入其中任何一个。</p>
+      <p>这些算例我都在 2026年11月10日 用本换算器逐一核对过；您可以把任意一个粘贴到上方验证。</p>
       <ul>
         <li><strong>1 gwei 折合 ETH：</strong>0.000000001 ETH。</li>
-        <li><strong>30 gwei 折合 ETH：</strong>0.00000003 ETH，这是网络繁忙时可能看到的 Gas 价格。</li>
+        <li><strong>30 gwei 折合 ETH：</strong>0.00000003 ETH（网络繁忙时常见的 Gas 价格）。</li>
         <li><strong>1,500,000,000,000,000 wei 折合 ETH：</strong>0.0015 ETH，也就是 1,500,000 gwei。</li>
-        <li><strong>0.05 ETH 折合 gwei：</strong>50,000,000 gwei，或 50,000,000,000,000,000 wei。</li>
-        <li><strong>按 30 gwei 进行一笔普通 ETH 转账：</strong>它消耗 21,000 Gas，21,000 × 30 gwei 等于 630,000 gwei，也就是 0.00063 ETH。</li>
+        <li><strong>0.05 ETH 折合 gwei：</strong>50,000,000 gwei，即 50,000,000,000,000,000 wei。</li>
+        <li><strong>30 gwei 下的一笔标准 ETH 转账：</strong>21,000 Gas × 30 gwei 等于 630,000 gwei，即 0.00063 ETH。</li>
       </ul>
-      <p>这个手续费算例之所以成立，是因为 Gas 价格以每单位 Gas 多少 gwei 来报价：用消耗的 Gas 乘以价格，得到以 gwei 计的手续费，再把小数点向左移 9 位，就得到以 ETH 计的数额。</p>
+      <p>Gas 价格以每单位 Gas 多少 gwei 报价，所以用消耗的 Gas 乘以 gwei 价格，再把小数点向左移 9 位，就能换算成 ETH。</p>
 
       <h2>检查地址校验和</h2>
-      <p>以太坊地址由 40 位十六进制数字组成。<a href="https://eips.ethereum.org/EIPS/eip-55">EIP-55</a> 会把其中部分字母写成大写，大小写由小写地址的 Keccak-256 哈希决定，因此输错一个字符很可能会被发现。粘贴一个地址，即可看到它的正确写法，以及您的地址是否与之相符。</p>
+      <p>以太坊地址由 40 个十六进制字符组成。<a href="https://eips.ethereum.org/EIPS/eip-55">EIP-55</a> 会根据小写地址的 Keccak-256 哈希将特定字母转为大写，能发现大多数单字符输入错误。在下方粘贴地址，即可校验并获取带校验和的版本。</p>
       <label for="address">地址</label>
       <input id="address" autocomplete="off" spellcheck="false" placeholder="0x…" />
       <p id="check" class="out" role="status"></p>
-      <p>全小写或全大写的地址不带校验和，因此会被报告为未校验，并显示带校验和的写法供您复制。哈希同样在您的浏览器中运行。</p>
+      <p>全小写和全大写的地址都不带校验和，因此会显示为未校验，同时列出带校验和的写法供您直接复制。Keccak-256 哈希计算在您的浏览器本地运行。</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> 就是这样显示金额的：一款开源的以太坊钱包，适用于 Chrome、Android 和 Mac，约 3,200 行 TypeScript，您可以自己阅读。</p>
+        <p><strong>Plain Wallet</strong> 用的正是这套精确运算：这是一款支持 Chrome、Android 和 Mac 的开源以太坊钱包，约 3,200 行 TypeScript 代码，您可以自己阅读。</p>
         <p><a href="/zh-hans/?utm_source=tool&amp;utm_campaign=eth-units">了解 Plain Wallet</a></p>
       </div>
     </main>

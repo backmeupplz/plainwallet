@@ -147,7 +147,7 @@
     </header>
     <main>
       <h1>Công cụ đổi wei sang ETH và gwei</h1>
-      <p class="lede">Một ETH bằng 1 000 000 000 gwei, tức 1 000 000 000 000 000 000 (10<sup>18</sup>) wei. Để đổi wei sang ETH, hãy dời dấu thập phân sang trái 18 chữ số; để đổi gwei sang ETH, hãy dời 9 chữ số. Nhập một số lượng ở bất kỳ đơn vị Ethereum nào bên dưới và xem giá trị ở tất cả các đơn vị còn lại, được tính bằng số nguyên nên không chữ số nào bị làm tròn. Những gì bạn nhập không rời khỏi trang này.</p>
+      <p class="lede">Một ETH bằng 1 000 000 000 gwei, tức 1 000 000 000 000 000 000 (10<sup>18</sup>) wei. Dời dấu thập phân sang trái 18 chữ số để đổi wei sang ETH, hoặc sang trái 9 chữ số để đổi từ gwei sang ETH. Nhập bất kỳ đơn vị Ethereum nào bên dưới để đổi chính xác bằng số nguyên, hoàn toàn không làm tròn. Mọi thứ đều nằm ngay trong trình duyệt của bạn.</p>
 
       <div class="row">
         <div>
@@ -173,30 +173,30 @@
       </table>
 
       <h2>Cách chuyển đổi hoạt động</h2>
-      <p>Mọi thứ trên chuỗi đều được đếm bằng wei, đơn vị nhỏ nhất. Một ether bằng 10<sup>18</sup> wei và một gwei bằng 10<sup>9</sup> wei, nên việc đổi chỉ là dời dấu thập phân. Trang này đọc những gì bạn nhập như một chuỗi số thập phân, đổi nó thành một số nguyên wei bằng BigInt, rồi in ra từng đơn vị bằng cách đặt dấu thập phân vào số nguyên đó. Trang không bao giờ dùng số dấu phẩy động, vì loại số này không thể chứa 18 chữ số thập phân: trong JavaScript, <code>0.1 + 0.2</code> đã ra <code>0.30000000000000004</code>.</p>
-      <p>Một số lượng có nhiều chữ số thập phân hơn đơn vị cho phép, chẳng hạn 0.5 wei, không phải là số nguyên wei nên sẽ bị từ chối chứ không được làm tròn. Dấu phẩy, dấu cách và dấu gạch dưới trong số sẽ bị bỏ qua.</p>
-      <p>Tên gọi: kwei bằng 10<sup>3</sup> wei (babbage), mwei bằng 10<sup>6</sup> (lovelace), szabo bằng 10<sup>12</sup> và finney bằng 10<sup>15</sup>. Các ví và trình khám phá khối thường hiển thị gwei cho giá gas và ETH cho số dư.</p>
+      <p>Các giá trị trên chuỗi luôn được lưu bằng wei, đơn vị nhỏ nhất của Ethereum. Một ether bằng 10<sup>18</sup> wei và một gwei bằng 10<sup>9</sup> wei, nên việc chuyển đổi giữa các đơn vị thực chất chỉ là dời dấu thập phân. Công cụ này phân tích dữ liệu bạn nhập dưới dạng chuỗi thập phân, đổi thành số wei chính xác bằng BigInt, rồi đặt lại dấu thập phân cho từng dòng. Phép toán dấu phẩy động hoàn toàn không đụng tới con số này, bởi số dấu phẩy động mất độ chính xác từ rất lâu trước mốc 18 chữ số thập phân: trong JavaScript, <code>0.1 + 0.2</code> đã cho ra <code>0.30000000000000004</code>.</p>
+      <p>Nếu bạn nhập nhiều chữ số thập phân hơn mức đơn vị hỗ trợ, chẳng hạn 0.5 wei, công cụ sẽ từ chối thay vì âm thầm làm tròn. Dấu phẩy, dấu cách và dấu gạch dưới sẽ tự động được loại bỏ.</p>
+      <p>Các đơn vị ít gặp hơn gồm kwei bằng 10<sup>3</sup> wei (babbage), mwei bằng 10<sup>6</sup> (lovelace), szabo bằng 10<sup>12</sup> và finney bằng 10<sup>15</sup>. Trên thực tế, các ví và trình khám phá khối chỉ dùng gwei cho giá gas và ETH cho số dư.</p>
 
       <h2>Ví dụ minh họa</h2>
-      <p>Tôi đã chạy từng ví dụ này qua chính mã chuyển đổi của trang này vào ngày 10 tháng 11 năm 2026, và bạn có thể nhập lại bất kỳ ví dụ nào vào ô phía trên.</p>
+      <p>Tôi đã kiểm tra từng ví dụ này bằng công cụ đổi vào ngày 10 tháng 11 năm 2026; bạn có thể dán bất kỳ số nào vào ô phía trên để đối chiếu.</p>
       <ul>
         <li><strong>1 gwei sang ETH:</strong> 0.000000001 ETH.</li>
-        <li><strong>30 gwei sang ETH:</strong> 0.00000003 ETH, mức giá gas bạn có thể gặp vào một ngày đông giao dịch.</li>
-        <li><strong>1 500 000 000 000 000 wei sang ETH:</strong> 0.0015 ETH, tức 1 500 000 gwei.</li>
-        <li><strong>0.05 ETH sang gwei:</strong> 50 000 000 gwei, hay 50 000 000 000 000 000 wei.</li>
-        <li><strong>Một giao dịch chuyển ETH thông thường ở mức 30 gwei:</strong> tốn 21 000 gas, và 21 000 × 30 gwei là 630 000 gwei, tức 0.00063 ETH.</li>
+        <li><strong>30 gwei sang ETH:</strong> 0.00000003 ETH (mức giá gas thường thấy khi mạng đông giao dịch).</li>
+        <li><strong>1 500 000 000 000 000 wei sang ETH:</strong> 0.0015 ETH, hay 1 500 000 gwei.</li>
+        <li><strong>0.05 ETH sang gwei:</strong> 50 000 000 gwei, tức 50 000 000 000 000 000 wei.</li>
+        <li><strong>Một giao dịch chuyển ETH tiêu chuẩn ở mức 30 gwei:</strong> 21 000 gas × 30 gwei bằng 630 000 gwei, tức 0.00063 ETH.</li>
       </ul>
-      <p>Ví dụ về phí này tính được vì giá gas được niêm yết theo gwei trên mỗi đơn vị gas: nhân lượng gas đã dùng với giá để ra phí tính bằng gwei, rồi dời dấu thập phân 9 chữ số để ra ETH.</p>
+      <p>Giá gas được niêm yết theo gwei trên mỗi đơn vị gas, nên bạn chỉ cần nhân lượng gas đã dùng với giá theo gwei rồi dời dấu thập phân sang trái 9 chữ số là ra ETH.</p>
 
       <h2>Kiểm tra checksum của địa chỉ</h2>
-      <p>Một địa chỉ Ethereum gồm 40 chữ số hex. <a href="https://eips.ethereum.org/EIPS/eip-55">EIP-55</a> viết hoa một số chữ cái của nó, được chọn theo mã băm Keccak-256 của địa chỉ viết thường, nhờ vậy một ký tự gõ sai rất có khả năng bị phát hiện. Hãy dán một địa chỉ để xem dạng đúng của nó và địa chỉ của bạn có khớp hay không.</p>
+      <p>Địa chỉ Ethereum gồm 40 ký tự hex. <a href="https://eips.ethereum.org/EIPS/eip-55">EIP-55</a> viết hoa một số chữ cái nhất định dựa trên mã băm Keccak-256 của địa chỉ viết thường, giúp phát hiện hầu hết lỗi gõ nhầm một ký tự. Hãy dán một địa chỉ vào bên dưới để kiểm tra và nhận bản có checksum.</p>
       <label for="address">Địa chỉ</label>
       <input id="address" autocomplete="off" spellcheck="false" placeholder="0x…" />
       <p id="check" class="out" role="status"></p>
-      <p>Địa chỉ viết thường toàn bộ hoặc viết hoa toàn bộ không mang checksum, nên được báo là chưa kiểm tra được và dạng có checksum sẽ hiển thị để bạn sao chép. Việc băm cũng chạy ngay trong trình duyệt của bạn.</p>
+      <p>Địa chỉ viết thường toàn bộ và viết hoa toàn bộ đều không có checksum, nên sẽ hiển thị là chưa kiểm tra, kèm theo dạng có checksum để bạn sao chép ngay. Phép băm Keccak-256 chạy cục bộ ngay trong trình duyệt của bạn.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> hiển thị số tiền như thế này: một ví Ethereum mã nguồn mở cho Chrome, Android và Mac với khoảng 3 200 dòng TypeScript mà bạn có thể đọc được.</p>
+        <p><strong>Plain Wallet</strong> dùng đúng phép toán chính xác này trong một ví Ethereum mã nguồn mở cho Chrome, Android và Mac: khoảng 3 200 dòng TypeScript mà bạn có thể tự đọc.</p>
         <p><a href="/vi/?utm_source=tool&amp;utm_campaign=eth-units">Xem Plain Wallet</a></p>
       </div>
     </main>

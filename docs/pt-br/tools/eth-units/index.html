@@ -147,7 +147,7 @@
     </header>
     <main>
       <h1>Conversor de wei para ETH e gwei</h1>
-      <p class="lede">Um ETH equivale a 1 000 000 000 gwei, ou seja, 1 000 000 000 000 000 000 (10<sup>18</sup>) wei. Para converter wei em ETH, mova a vírgula decimal 18 casas para a esquerda; para converter gwei em ETH, mova-a 9 casas. Digite abaixo um valor em qualquer unidade do Ethereum e veja-o em todas as outras, calculado com números inteiros, sem arredondar nenhum dígito. Nada do que você digita sai desta página.</p>
+      <p class="lede">Um ETH equivale a 1 000 000 000 gwei, ou 1 000 000 000 000 000 000 (10<sup>18</sup>) wei. Mova o ponto decimal 18 casas para a esquerda para converter wei em ETH, ou 9 casas para a esquerda ao converter gwei em ETH. Digite um valor em qualquer unidade do Ethereum abaixo para obter conversões exatas com números inteiros e sem nenhum arredondamento. Tudo fica no seu navegador.</p>
 
       <div class="row">
         <div>
@@ -173,30 +173,30 @@
       </table>
 
       <h2>Como funciona a conversão</h2>
-      <p>Tudo na blockchain é contado em wei, a menor unidade. Um ether equivale a 10<sup>18</sup> wei e um gwei a 10<sup>9</sup> wei, então converter é só mover a vírgula decimal. Esta página lê o que você digita como uma string decimal, transforma em um número inteiro de wei com BigInt e mostra cada unidade posicionando a vírgula nesse número inteiro. Ela nunca usa números de ponto flutuante, que não conseguem guardar 18 casas decimais: em JavaScript, <code>0.1 + 0.2</code> já é <code>0.30000000000000004</code>.</p>
-      <p>Um valor com mais casas decimais do que a unidade permite, como 0.5 wei, não é um número inteiro de wei e é recusado em vez de arredondado. Vírgulas, espaços e sublinhados no número são ignorados.</p>
-      <p>Nomes: kwei é 10<sup>3</sup> wei (babbage), mwei é 10<sup>6</sup> (lovelace), szabo é 10<sup>12</sup> e finney é 10<sup>15</sup>. Carteiras e exploradores de blocos costumam mostrar gwei para preços de gas e ETH para saldos.</p>
+      <p>Valores on-chain são sempre armazenados em wei, a menor unidade do Ethereum. Um ether equivale a 10<sup>18</sup> wei e um gwei a 10<sup>9</sup> wei, então converter entre unidades é só mover o ponto decimal. Esta ferramenta lê o que você digita como uma string decimal, converte esse valor para um número exato de wei em BigInt e recoloca o ponto decimal em cada linha. Números de ponto flutuante nunca entram no cálculo, porque perdem precisão bem antes de 18 casas decimais: em JavaScript, <code>0.1 + 0.2</code> já dá <code>0.30000000000000004</code>.</p>
+      <p>Se você digitar mais casas decimais do que uma unidade aceita, como 0.5 wei, a ferramenta recusa o valor em vez de arredondar silenciosamente. Vírgulas, espaços e underlines são removidos automaticamente.</p>
+      <p>As unidades menos comuns são kwei com 10<sup>3</sup> wei (babbage), mwei com 10<sup>6</sup> (lovelace), szabo com 10<sup>12</sup> e finney com 10<sup>15</sup>. Na prática, carteiras e exploradores de blocos ficam com gwei para preços de gas e ETH para saldos.</p>
 
       <h2>Exemplos resolvidos</h2>
-      <p>Passei cada um destes exemplos pelo código de conversão desta própria página em 10 de novembro de 2026, e você pode digitar qualquer um deles de novo no campo acima.</p>
+      <p>Conferi cada um destes exemplos no conversor em 10 de novembro de 2026; cole qualquer um deles acima para verificar.</p>
       <ul>
         <li><strong>1 gwei em ETH:</strong> 0.000000001 ETH.</li>
-        <li><strong>30 gwei em ETH:</strong> 0.00000003 ETH, um preço de gas que você pode ver em um dia movimentado.</li>
-        <li><strong>1 500 000 000 000 000 wei em ETH:</strong> 0.0015 ETH, ou seja, 1 500 000 gwei.</li>
-        <li><strong>0.05 ETH em gwei:</strong> 50 000 000 gwei, ou 50 000 000 000 000 000 wei.</li>
-        <li><strong>Uma transferência simples de ETH a 30 gwei:</strong> ela usa 21 000 de gas, e 21 000 × 30 gwei dá 630 000 gwei, ou seja, 0.00063 ETH.</li>
+        <li><strong>30 gwei em ETH:</strong> 0.00000003 ETH (um preço de gas típico com a rede movimentada).</li>
+        <li><strong>1 500 000 000 000 000 wei em ETH:</strong> 0.0015 ETH, ou 1 500 000 gwei.</li>
+        <li><strong>0.05 ETH em gwei:</strong> 50 000 000 gwei, o que equivale a 50 000 000 000 000 000 wei.</li>
+        <li><strong>Uma transferência padrão de ETH a 30 gwei:</strong> 21 000 de gas × 30 gwei dá 630 000 gwei, ou 0.00063 ETH.</li>
       </ul>
-      <p>O exemplo da taxa funciona porque os preços de gas são cotados em gwei por unidade de gas: multiplique o gas usado pelo preço para obter a taxa em gwei e depois mova a vírgula decimal 9 casas para obter ETH.</p>
+      <p>Os preços de gas são cotados em gwei por unidade de gas, então multiplique o gas usado pelo preço em gwei e mova o ponto decimal 9 casas para a esquerda para obter ETH.</p>
 
       <h2>Verificar o checksum de um endereço</h2>
-      <p>Um endereço Ethereum tem 40 dígitos hexadecimais. O <a href="https://eips.ethereum.org/EIPS/eip-55">EIP-55</a> escreve algumas de suas letras em maiúsculas, escolhidas pelo hash Keccak-256 do endereço em minúsculas, de modo que um caractere digitado errado muito provavelmente seja detectado. Cole um endereço para ver sua forma correta e se o seu confere.</p>
+      <p>Endereços Ethereum têm 40 caracteres hexadecimais. O <a href="https://eips.ethereum.org/EIPS/eip-55">EIP-55</a> coloca letras específicas em maiúsculas com base no hash Keccak-256 do endereço em minúsculas, detectando a maioria dos erros de digitação de um único caractere. Cole um endereço abaixo para verificá-lo e obter a versão com checksum.</p>
       <label for="address">Endereço</label>
       <input id="address" autocomplete="off" spellcheck="false" placeholder="0x…" />
       <p id="check" class="out" role="status"></p>
-      <p>Um endereço todo em minúsculas ou todo em maiúsculas não traz checksum, então é indicado como não verificado e a forma com checksum é exibida para você copiar. O hash também é calculado no seu navegador.</p>
+      <p>Endereços todos em minúsculas ou todos em maiúsculas não têm checksum, por isso aparecem como não verificados ao lado da grafia com checksum pronta para copiar. O hash Keccak-256 roda localmente no seu navegador.</p>
 
       <div class="cta">
-        <p>O <strong>Plain Wallet</strong> mostra valores assim: uma carteira Ethereum de código aberto para Chrome, Android e Mac em cerca de 3.200 linhas de TypeScript que você pode ler.</p>
+        <p>O <strong>Plain Wallet</strong> usa essa mesma aritmética exata em uma carteira Ethereum de código aberto para Chrome, Android e Mac: cerca de 3.200 linhas de TypeScript que você mesmo pode ler.</p>
         <p><a href="/pt-br/?utm_source=tool&amp;utm_campaign=eth-units">Conheça o Plain Wallet</a></p>
       </div>
     </main>

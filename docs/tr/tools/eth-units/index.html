@@ -147,7 +147,7 @@
     </header>
     <main>
       <h1>Wei - ETH ve gwei dönüştürücü</h1>
-      <p class="lede">Bir ETH, 1 000 000 000 gwei eder; bu da 1 000 000 000 000 000 000 (10<sup>18</sup>) wei demektir. Wei'yi ETH'ye çevirmek için ondalık noktayı 18 basamak sola kaydırın; gwei'yi ETH'ye çevirmek için 9 basamak kaydırın. Aşağıya herhangi bir Ethereum biriminde bir tutar yazın, diğer tüm birimlerdeki karşılığını görün; hesap tam sayılarla yapıldığı için hiçbir basamak yuvarlanmaz. Yazdığınız hiçbir şey bu sayfadan çıkmaz.</p>
+      <p class="lede">Bir ETH, 1 000 000 000 gwei ya da 1 000 000 000 000 000 000 (10<sup>18</sup>) wei eder. Wei'yi ETH'ye çevirmek için ondalık noktayı 18 basamak sola, gwei'den ETH'ye çevirmek içinse 9 basamak sola kaydırın. Hiç yuvarlama olmadan tam sayı hassasiyetinde kesin dönüşümler için aşağıya herhangi bir Ethereum biriminde bir değer yazın. Her şey tarayıcınızda kalır.</p>
 
       <div class="row">
         <div>
@@ -173,30 +173,30 @@
       </table>
 
       <h2>Dönüşüm nasıl çalışır</h2>
-      <p>Zincirdeki her şey en küçük birim olan wei ile sayılır. Bir ether 10<sup>18</sup> wei, bir gwei ise 10<sup>9</sup> wei'dir; yani dönüştürmek, ondalık noktayı kaydırmaktan ibarettir. Bu sayfa yazdığınızı ondalık bir dize olarak okur, BigInt ile tam sayı bir wei değerine çevirir ve her birimi bu tam sayıda noktayı yerleştirerek yazdırır. 18 ondalık basamağı tutamayan kayan noktalı sayıları hiç kullanmaz: JavaScript'te <code>0.1 + 0.2</code> zaten <code>0.30000000000000004</code> eder.</p>
-      <p>Birimin izin verdiğinden fazla ondalığı olan bir tutar, örneğin 0.5 wei, tam sayı bir wei değildir ve yuvarlanmak yerine reddedilir. Sayıdaki virgüller, boşluklar ve alt çizgiler yok sayılır.</p>
-      <p>Adlar: kwei 10<sup>3</sup> wei'dir (babbage), mwei 10<sup>6</sup> (lovelace), szabo 10<sup>12</sup> ve finney 10<sup>15</sup>. Cüzdanlar ve blok gezginleri gas fiyatları için çoğunlukla gwei, bakiyeler için ETH gösterir.</p>
+      <p>Zincir üzerindeki değerler her zaman Ethereum'un en küçük birimi olan wei cinsinden saklanır. Bir ether 10<sup>18</sup> wei, bir gwei ise 10<sup>9</sup> wei'dir; dolayısıyla birimler arasında dönüşüm yapmak yalnızca ondalık noktayı kaydırmaktır. Bu araç girdinizi ondalık bir dize olarak ayrıştırır, BigInt ile kesin bir wei tam sayısına çevirir ve her satır için ondalık noktayı yeniden yerine yerleştirir. Hesaplamada kayan noktalı aritmetik hiç kullanılmaz, çünkü kayan noktalı sayılar 18 ondalık basamağa ulaşmadan çok önce hassasiyetini kaybeder: JavaScript'te daha <code>0.1 + 0.2</code> bile <code>0.30000000000000004</code> sonucunu verir.</p>
+      <p>Bir birimin desteklediğinden fazla ondalık basamak (örneğin 0.5 wei) girerseniz araç bunu sessizce yuvarlamak yerine reddeder. Virgüller, boşluklar ve alt çizgiler otomatik olarak temizlenir.</p>
+      <p>Daha az kullanılan birimler 10<sup>3</sup> wei olan kwei (babbage), 10<sup>6</sup> olan mwei (lovelace), 10<sup>12</sup> olan szabo ve 10<sup>15</sup> olan finney'dir. Pratikte cüzdanlar ve blok gezginleri gas fiyatları için gwei, bakiyeler için ise ETH kullanır.</p>
 
       <h2>Çözümlü örnekler</h2>
-      <p>Bunların her birini 10 Kasım 2026'da bu sayfanın kendi dönüşüm koduyla çalıştırdım; hangisini isterseniz yukarıdaki kutuya yeniden yazabilirsiniz.</p>
+      <p>Bunların her birini 10 Kasım 2026'da bu dönüştürücüyle kontrol ettim; doğrulamak için herhangi birini yukarıya yapıştırabilirsiniz.</p>
       <ul>
         <li><strong>ETH cinsinden 1 gwei:</strong> 0.000000001 ETH.</li>
-        <li><strong>ETH cinsinden 30 gwei:</strong> 0.00000003 ETH; yoğun bir günde görebileceğiniz bir gas fiyatı.</li>
-        <li><strong>ETH cinsinden 1 500 000 000 000 000 wei:</strong> 0.0015 ETH, yani 1 500 000 gwei.</li>
-        <li><strong>gwei cinsinden 0.05 ETH:</strong> 50 000 000 gwei ya da 50 000 000 000 000 000 wei.</li>
-        <li><strong>30 gwei fiyatla düz bir ETH transferi:</strong> 21 000 gas harcar; 21 000 × 30 gwei 630 000 gwei eder, bu da 0.00063 ETH'dir.</li>
+        <li><strong>ETH cinsinden 30 gwei:</strong> 0.00000003 ETH (yoğun bir ağda tipik bir gas fiyatı).</li>
+        <li><strong>ETH cinsinden 1 500 000 000 000 000 wei:</strong> 0.0015 ETH ya da 1 500 000 gwei.</li>
+        <li><strong>gwei cinsinden 0.05 ETH:</strong> 50 000 000 gwei, yani 50 000 000 000 000 000 wei.</li>
+        <li><strong>30 gwei fiyatla standart bir ETH transferi:</strong> 21 000 gas × 30 gwei, 630 000 gwei ya da 0.00063 ETH eder.</li>
       </ul>
-      <p>Ücret örneği şu yüzden işler: gas fiyatları, gas birimi başına gwei olarak belirtilir. Harcanan gas miktarını fiyatla çarparak ücreti gwei cinsinden bulursunuz, ardından ETH'yi bulmak için ondalık noktayı 9 basamak kaydırırsınız.</p>
+      <p>Gas fiyatları gas birimi başına gwei cinsinden belirtilir; bu nedenle harcanan gas miktarını gwei fiyatıyla çarpıp ondalık noktayı 9 basamak sola kaydırarak ETH değerini bulursunuz.</p>
 
       <h2>Adres sağlama toplamını denetleyin</h2>
-      <p>Bir Ethereum adresi 40 onaltılık basamaktır. <a href="https://eips.ethereum.org/EIPS/eip-55">EIP-55</a>, harflerinin bir kısmını, küçük harfli adresin Keccak-256 hash'ine göre seçilen büyük harflerle yazar; böylece yanlış yazılmış bir karakter büyük olasılıkla yakalanır. Doğru yazımını ve sizin adresinizin eşleşip eşleşmediğini görmek için bir adres yapıştırın.</p>
+      <p>Ethereum adresleri 40 onaltılık karakterden oluşur. <a href="https://eips.ethereum.org/EIPS/eip-55">EIP-55</a>, küçük harfli adresin Keccak-256 hash'ine göre belirli harfleri büyük harfe çevirir ve tek karakterlik yazım hatalarının çoğunu yakalar. Denetlemek ve sağlama toplamlı biçimini almak için aşağıya bir adres yapıştırın.</p>
       <label for="address">Adres</label>
       <input id="address" autocomplete="off" spellcheck="false" placeholder="0x…" />
       <p id="check" class="out" role="status"></p>
-      <p>Tamamen küçük ya da tamamen büyük harfli bir adres sağlama toplamı taşımaz; bu yüzden denetlenmemiş olarak bildirilir ve kopyalayabilmeniz için sağlama toplamlı biçimi gösterilir. Hash de tarayıcınızda hesaplanır.</p>
+      <p>Tamamen küçük ya da tamamen büyük harfli adreslerde sağlama toplamı yoktur; bu yüzden denetlenmemiş olarak görünürler ve yanlarında kopyalamaya hazır sağlama toplamlı yazım gösterilir. Keccak-256 hash'i yerel olarak tarayıcınızda hesaplanır.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> tutarları böyle gösterir: Chrome, Android ve Mac için, okuyabileceğiniz yaklaşık 3.200 satır TypeScript'ten oluşan açık kaynaklı bir Ethereum cüzdanı.</p>
+        <p><strong>Plain Wallet</strong>, Chrome, Android ve Mac için açık kaynaklı bir Ethereum cüzdanında tam da bu kesin matematiği kullanır: kendiniz okuyabileceğiniz yaklaşık 3 200 satır TypeScript.</p>
         <p><a href="/tr/?utm_source=tool&amp;utm_campaign=eth-units">Plain Wallet'a göz atın</a></p>
       </div>
     </main>
