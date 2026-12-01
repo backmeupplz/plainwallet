@@ -1,8 +1,9 @@
 #!/bin/bash
-# scripts/shots/ios.sh <simulator id> <raw dir> <ios|duo-outer> [UI language ...]   (from the repo root)
+# scripts/shots/ios.sh <simulator id> <raw dir> <ios|ipad|duo-outer> [UI language ...]   (from the repo root)
 # The release build of the iOS app on a simulator, per language from a fresh install, through ios/Shots (the UI test
 # that drives it): PNGs to <raw>/<target>/<language>/<n>.png for compose.py. ios is an iPhone 18 Pro Max on iOS 27.0
-# (1320x2868, the 6.9" set); duo-outer an iPhone Duo on iOS 27.1, folded (1398x2034). The Duo can't be unfolded
+# (1320x2868, the 6.9" set); ipad an iPad Pro 13-inch (M5) (2064x2752, the 13" set); duo-outer an iPhone Duo on iOS 27.1,
+# folded (1398x2034). The Duo can't be unfolded
 # without Simulator.app, so there's no raw duo-inner set; compose.py skips it. SHOTS_ONLY=3 takes just shot 3; give it its own
 # raw dir, since a failed language's PNGs are deleted. The app is built with SHOTS, which puts Shots.swift's style on sites.
 set -uo pipefail

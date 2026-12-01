@@ -13,7 +13,7 @@ import websockets
 SERIAL, RAW, TARGET = sys.argv[1:4]
 LANGUAGES = sys.argv[4:] or ['en', 'en-GB', 'de', 'fr', 'es', 'es-419', 'pt-BR', 'pt-PT', 'it', 'nl', 'ru', 'uk', 'pl', 'tr', 'sv', 'ar',
                              'ja', 'ko', 'zh-Hans', 'zh-Hant', 'hi', 'id', 'vi', 'th']
-SIZE, DENSITY = {'phone': ('1080x2160', '420'), 'tab7': ('1200x1920', '320')}.get(TARGET, (None, None))
+SIZE, DENSITY = {'phone': ('1080x2160', '420'), 'tab7': ('1200x1920', '320'), 'tab10': ('1600x2560', '320')}[TARGET]
 OUT = None
 PKG = 'com.borodutch.plainwallet'
 ADB = ['/opt/homebrew/share/android-commandlinetools/platform-tools/adb', '-s', SERIAL]
@@ -62,6 +62,7 @@ def shot(name, wallet=False):
     for _ in range(10):
         time.sleep(2)
         png = subprocess.run(ADB + ['exec-out', 'screencap', '-p'], capture_output=True, check=True).stdout
+        png = png[png.find(b'\x89PNG'):]  # a foldable has two displays, and screencap says so before its PNG
         r, g, b = status_bar(png)
         if not wallet or (b > 150 and r < 120 and b - r > 80):
             break
@@ -197,7 +198,7 @@ async def run(lang):
     adb('shell', 'pm', 'clear', PKG)
     # an app locale of plain zh-Hant reaches the WebView as "zh" (Simplified); Taiwan's zh-TW is what such devices send
     adb('shell', 'cmd', 'locale', 'set-app-locales', PKG, '--locales', {'zh-Hant': 'zh-TW'}.get(lang, lang))
-    adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
+    adb('shell', 'monkey', '--pct-syskeys', '0', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
     time.sleep(10)
     forward()
     shown = await js(WALLET, 'document.documentElement.lang')

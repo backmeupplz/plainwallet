@@ -1,0 +1,1 @@
+On a tablet or an unfolded phone, the wallet now uses the whole screen: your balance and your favourite sites sit side by side, and Send, Settings and the other dialogs open as a panel at the side.

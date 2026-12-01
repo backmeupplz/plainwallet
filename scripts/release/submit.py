@@ -449,7 +449,8 @@ def whats_new(event, logs, platform="ios"):
 
 # Store listings in every language, from the repo: Play's in fastlane/metadata/android/<Play language>/ (texts and
 # images/, which F-Droid shows too), the App Store's in appstore/<locale>/listing.md (en-US: appstore/listing.md) with
-# the 6.9" iPhone screenshots in appstore/screenshots/<locale>/ and the Mac's in its mac/. Each release sends what differs
+# the 6.9" iPhone screenshots in appstore/screenshots/<locale>/, the 13" iPad's in its ipad/ and the Mac's in its mac/.
+# Each release sends what differs
 # from the store.
 LISTINGS = Path("fastlane/metadata/android")
 APPSTORE = Path("appstore")
@@ -458,9 +459,10 @@ PLAY_IMAGES = ("featureGraphic", "phoneScreenshots", "sevenInchScreenshots", "te
 IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 VERSION_TEXTS = {"description": "Description", "keywords": "Keywords", "promotionalText": "Promotional text"}
 INFO_TEXTS = {"name": "Name", "subtitle": "Subtitle"}
-# platform -> its screenshot set and where a locale's is under appstore/screenshots/<locale>/: iOS the 6.9" set
-# (1320x2868), which Apple scales for smaller iPhones, the Mac one at 2880x1800
-SHOTS = {"ios": ("APP_IPHONE_67", ""), "macos": ("APP_DESKTOP", "mac")}
+# platform -> its screenshot sets and where a locale's are under appstore/screenshots/<locale>/: iOS the 6.9" iPhone set
+# (1320x2868), which Apple scales for smaller iPhones, and the 13" iPad one (2064x2752), which it scales for smaller
+# iPads; the Mac one at 2880x1800
+SHOTS = {"ios": (("APP_IPHONE_67", ""), ("APP_IPAD_PRO_3GEN_129", "ipad")), "macos": (("APP_DESKTOP", "mac"),)}
 LIVE_INFO = ("READY_FOR_DISTRIBUTION", "READY_FOR_SALE", "ACCEPTED", "REPLACED_WITH_NEW_INFO")
 
 
@@ -497,11 +499,11 @@ def sections(path):
 
 
 def appstore_listings(root=None):
-    """App Store locale -> (its listing.md sections, {platform: its screenshots})"""
+    """App Store locale -> (its listing.md sections, {screenshot display type: its screenshots})"""
     root = root or APPSTORE
     paths = {"en-US": root / "listing.md"} if (root / "listing.md").is_file() else {}
     paths.update({d.name: d / "listing.md" for d in sorted(root.iterdir()) if (d / "listing.md").is_file()} if root.is_dir() else {})
-    return {locale: (sections(path), {platform: image_files(root / "screenshots" / locale / folder, "*") for platform, (_, folder) in SHOTS.items()})
+    return {locale: (sections(path), {kind: image_files(root / "screenshots" / locale / folder, "*") for sets in SHOTS.values() for kind, folder in sets})
             for locale, path in paths.items()}
 
 
@@ -562,7 +564,7 @@ def sync_screenshots(api, localization, kind, files, put, pause=time.sleep):
     sets = {s["attributes"]["screenshotDisplayType"]: s["id"] for s in api("appStoreVersionLocalizations/" + localization + "/appScreenshotSets?limit=50")["data"]}
     shots = api("appScreenshotSets/" + sets[kind] + "/appScreenshots?limit=50")["data"] if kind in sets else []
     want = [hashlib.md5(f.read_bytes()).hexdigest() for f in files]
-    where = files[0].parent.as_posix().rsplit("screenshots/", 1)[-1]  # de-DE, or de-DE/mac
+    where = files[0].parent.as_posix().rsplit("screenshots/", 1)[-1]  # de-DE, or de-DE/ipad
     if [s["attributes"].get("sourceFileChecksum") for s in shots] == want and all((s["attributes"].get("assetDeliveryState") or {}).get("state") != "FAILED" for s in shots):
         return False
     for s in shots:
@@ -648,10 +650,11 @@ def sync_app_info(api, listings):
 
 def sync_appstore_listing(api, platform, version, listings, put, pause=time.sleep):
     """The version's description, keywords and promotional text per locale, and its platform's screenshots: iOS the
-    6.9" iPhone set, the Mac its own (a locale without one shows the primary language's)"""
+    6.9" iPhone and 13" iPad sets, the Mac its own (a locale without one shows the primary language's)"""
     ids, changed = sync_localizations(api, "appStoreVersionLocalizations", "appStoreVersions/" + version + "/appStoreVersionLocalizations?limit=200", {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": version}}}, VERSION_TEXTS, ("supportUrl", "marketingUrl"), listings)
-    kind = SHOTS[platform][0]
-    shots = [locale for locale, (_, files) in sorted(listings.items()) if files[platform] and sync_screenshots(api, ids[locale], kind, files[platform], put, pause)]
+    # every set of a locale, whether or not an earlier one changed
+    shots = [locale for locale, (_, files) in sorted(listings.items())
+             if any([sync_screenshots(api, ids[locale], kind, files[kind], put, pause) for kind, _ in SHOTS[platform] if files[kind]])]
     return {"texts": changed, "screenshots": shots}
 
 
@@ -778,6 +781,10 @@ def appstore(meta, env, journal, event, api=None, upload=None, pause=time.sleep,
             return {"names": info["names"], **sync_appstore_listing(call, platform, version, listings, put, pause)}
         if listings:
             require(social_media_answered(call), "The App Store age rating doesn't answer socialMedia yet, so App Review would reject the submission; answer it in App Store Connect and rerun")
+            # A universal app needs a set for every device family in its primary language (the other locales fall back to
+            # it): missing one, App Review refuses the submission, after the older version has already been pulled
+            missing = [kind for kind, _ in SHOTS["ios"] if not listings.get("en-US", ({}, {}))[1].get(kind)]
+            require(not missing, "No en-US App Store screenshots for " + ", ".join(missing) + " (appstore/screenshots/en-US/); add them and rerun")
         builds = {platform: appstore_build(meta, journal, platform, call, send, pause) for platform in PLATFORMS}
         reviews = {platform: open_reviews(meta, platform, call) for platform, build in builds.items() if isinstance(build, str)}
         for platform, found in reviews.items():

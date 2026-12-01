@@ -1,150 +1,150 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%@ or the passcode on this iPhone changed, so %@ unlock is off. Unlock with your password and turn it on again in Settings.": {
+    "%@ or the passcode on this device changed, so %@ unlock is off. Unlock with your password and turn it on again in Settings.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم تغيير %1$@ أو رمز الدخول على جهاز iPhone هذا، لذا تم إيقاف فتح القفل باستخدام %2$@. افتح القفل باستخدام كلمة السر وأعد تشغيله من الإعدادات."
+            "value": "تم تغيير %1$@ أو رمز الدخول على هذا الجهاز، لذا تم إيقاف فتح القفل باستخدام %2$@. افتح القفل باستخدام كلمة السر وأعد تشغيله من الإعدادات."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ oder der Code auf diesem iPhone wurde geändert, daher ist das Entsperren mit %2$@ deaktiviert. Entsperren Sie mit Ihrem Passwort und aktivieren Sie es in den Einstellungen erneut."
+            "value": "%1$@ oder der Code auf diesem Gerät wurde geändert, daher ist das Entsperren mit %2$@ deaktiviert. Entsperren Sie mit Ihrem Passwort und aktivieren Sie es in den Einstellungen erneut."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ or the passcode on this iPhone changed, so %2$@ unlock is off. Unlock with your password and turn it on again in Settings."
+            "value": "%1$@ or the passcode on this device changed, so %2$@ unlock is off. Unlock with your password and turn it on again in Settings."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ o el código de este iPhone ha cambiado, por lo que el desbloqueo con %2$@ está desactivado. Desbloquea con tu contraseña y vuelve a activarlo en Ajustes."
+            "value": "%1$@ o el código de este dispositivo ha cambiado, por lo que el desbloqueo con %2$@ está desactivado. Desbloquea con tu contraseña y vuelve a activarlo en Ajustes."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ o el código de este iPhone cambió, por lo que el desbloqueo con %2$@ está desactivado. Desbloquea con tu contraseña y vuelve a activarlo en Configuración."
+            "value": "%1$@ o el código de este dispositivo cambió, por lo que el desbloqueo con %2$@ está desactivado. Desbloquea con tu contraseña y vuelve a activarlo en Configuración."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ou le code de cet iPhone a changé, le déverrouillage par %2$@ est donc désactivé. Déverrouillez avec votre mot de passe, puis réactivez-le dans Réglages."
+            "value": "%1$@ ou le code de cet appareil a changé, le déverrouillage par %2$@ est donc désactivé. Déverrouillez avec votre mot de passe, puis réactivez-le dans Réglages."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस iPhone पर %1$@ या पासकोड बदल गया है, इसलिए %2$@ से अनलॉक करना बंद कर दिया गया है। अपने पासवर्ड से अनलॉक करें और सेटिंग्ज़ में इसे फिर से चालू करें।"
+            "value": "इस डिवाइस पर %1$@ या पासकोड बदल गया है, इसलिए %2$@ से अनलॉक करना बंद कर दिया गया है। अपने पासवर्ड से अनलॉक करें और सेटिंग्ज़ में इसे फिर से चालू करें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ atau kode sandi di iPhone ini telah berubah, sehingga buka kunci dengan %2$@ dinonaktifkan. Buka kunci dengan kata sandi Anda, lalu aktifkan lagi di Pengaturan."
+            "value": "%1$@ atau kode sandi di perangkat ini telah berubah, sehingga buka kunci dengan %2$@ dinonaktifkan. Buka kunci dengan kata sandi Anda, lalu aktifkan lagi di Pengaturan."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ o il codice di questo iPhone sono cambiati, quindi lo sblocco con %2$@ è disattivato. Sblocca con la password e riattivalo in Impostazioni."
+            "value": "%1$@ o il codice di questo dispositivo sono cambiati, quindi lo sblocco con %2$@ è disattivato. Sblocca con la password e riattivalo in Impostazioni."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このiPhoneの%1$@またはパスコードが変更されたため、%2$@によるロック解除はオフになりました。パスワードでロックを解除し、設定でもう一度オンにしてください。"
+            "value": "このデバイスの%1$@またはパスコードが変更されたため、%2$@によるロック解除はオフになりました。パスワードでロックを解除し、設定でもう一度オンにしてください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 iPhone의 %1$@ 또는 암호가 변경되어 %2$@ 잠금 해제가 꺼졌습니다. 비밀번호로 잠금 해제한 후 설정에서 다시 켜세요."
+            "value": "이 기기의 %1$@ 또는 암호가 변경되어 %2$@ 잠금 해제가 꺼졌습니다. 비밀번호로 잠금 해제한 후 설정에서 다시 켜세요."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ of de toegangscode van deze iPhone is gewijzigd, dus ontgrendelen met %2$@ is uitgeschakeld. Ontgrendel met je wachtwoord en schakel het opnieuw in via Instellingen."
+            "value": "%1$@ of de toegangscode van dit apparaat is gewijzigd, dus ontgrendelen met %2$@ is uitgeschakeld. Ontgrendel met je wachtwoord en schakel het opnieuw in via Instellingen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ lub kod tego iPhone’a zostały zmienione, więc odblokowywanie za pomocą %2$@ jest wyłączone. Odblokuj hasłem i włącz je ponownie w Ustawieniach."
+            "value": "%1$@ lub kod tego urządzenia zostały zmienione, więc odblokowywanie za pomocą %2$@ jest wyłączone. Odblokuj hasłem i włącz je ponownie w Ustawieniach."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ou o código deste iPhone foi alterado, então o desbloqueio com %2$@ foi desativado. Desbloqueie com sua senha e ative-o novamente em Ajustes."
+            "value": "%1$@ ou o código deste dispositivo foi alterado, então o desbloqueio com %2$@ foi desativado. Desbloqueie com sua senha e ative-o novamente em Ajustes."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ou o código deste iPhone foi alterado, pelo que o desbloqueio com %2$@ foi desativado. Desbloqueie com a sua palavra-passe e volte a ativá-lo nas Definições."
+            "value": "%1$@ ou o código deste dispositivo foi alterado, pelo que o desbloqueio com %2$@ foi desativado. Desbloqueie com a sua palavra-passe e volte a ativá-lo nas Definições."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ или код-пароль на этом iPhone изменились, поэтому разблокировка через %2$@ отключена. Разблокируйте паролем и снова включите её в Настройках."
+            "value": "%1$@ или код-пароль на этом устройстве изменились, поэтому разблокировка через %2$@ отключена. Разблокируйте паролем и снова включите её в Настройках."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ eller lösenkoden på den här iPhonen har ändrats, så upplåsning med %2$@ är avstängd. Lås upp med ditt lösenord och aktivera det igen i Inställningar."
+            "value": "%1$@ eller lösenkoden på den här enheten har ändrats, så upplåsning med %2$@ är avstängd. Lås upp med ditt lösenord och aktivera det igen i Inställningar."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ หรือรหัสของ iPhone เครื่องนี้มีการเปลี่ยนแปลง การปลดล็อกด้วย %2$@ จึงถูกปิด ปลดล็อกด้วยรหัสผ่านของคุณ แล้วเปิดอีกครั้งในการตั้งค่า"
+            "value": "%1$@ หรือรหัสของอุปกรณ์นี้มีการเปลี่ยนแปลง การปลดล็อกด้วย %2$@ จึงถูกปิด ปลดล็อกด้วยรหัสผ่านของคุณ แล้วเปิดอีกครั้งในการตั้งค่า"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu iPhone’daki %1$@ veya parola değişti, bu nedenle %2$@ ile kilit açma kapatıldı. Şifrenizle kilidi açın ve Ayarlar’dan yeniden etkinleştirin."
+            "value": "Bu cihazdaki %1$@ veya parola değişti, bu nedenle %2$@ ile kilit açma kapatıldı. Şifrenizle kilidi açın ve Ayarlar’dan yeniden etkinleştirin."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ або код-пароль на цьому iPhone змінилися, тому розблокування через %2$@ вимкнено. Розблокуйте паролем і знову ввімкніть його в Параметрах."
+            "value": "%1$@ або код-пароль на цьому пристрої змінилися, тому розблокування через %2$@ вимкнено. Розблокуйте паролем і знову ввімкніть його в Параметрах."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ hoặc mật mã trên iPhone này đã thay đổi nên tính năng mở khóa bằng %2$@ đã bị tắt. Hãy mở khóa bằng mật khẩu và bật lại trong Cài đặt."
+            "value": "%1$@ hoặc mật mã trên thiết bị này đã thay đổi nên tính năng mở khóa bằng %2$@ đã bị tắt. Hãy mở khóa bằng mật khẩu và bật lại trong Cài đặt."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此 iPhone 上的 %1$@ 或锁屏密码已更改，因此 %2$@ 解锁已关闭。请使用你的钱包密码解锁，然后在“设置”中重新开启。"
+            "value": "此设备上的 %1$@ 或锁屏密码已更改，因此 %2$@ 解锁已关闭。请使用你的钱包密码解锁，然后在“设置”中重新开启。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這部 iPhone 的 %1$@ 或裝置密碼已變更，因此 %2$@ 解鎖已關閉。請使用你的錢包密碼解鎖，然後在「設定」中重新開啟。"
+            "value": "這部裝置的 %1$@ 或裝置密碼已變更，因此 %2$@ 解鎖已關閉。請使用你的錢包密碼解鎖，然後在「設定」中重新開啟。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ or the passcode on this iPhone changed, so %2$@ unlock is off. Unlock with your password and turn it on again in Settings."
+            "value": "%1$@ or the passcode on this device changed, so %2$@ unlock is off. Unlock with your password and turn it on again in Settings."
           }
         }
       }
@@ -717,144 +717,144 @@
         }
       }
     },
-    "This iPhone can't keep a key behind %@": {
+    "This device can't keep a key behind %@": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يمكن لجهاز iPhone هذا حماية مفتاح باستخدام %@"
+            "value": "لا يمكن لهذا الجهاز حماية مفتاح باستخدام %@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses iPhone kann keinen Schlüssel mit %@ schützen"
+            "value": "Dieses Gerät kann keinen Schlüssel mit %@ schützen"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "This iPhone can't keep a key behind %@"
+            "value": "This device can't keep a key behind %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este iPhone no puede proteger una clave con %@"
+            "value": "Este dispositivo no puede proteger una clave con %@"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este iPhone no puede proteger una clave con %@"
+            "value": "Este dispositivo no puede proteger una clave con %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet iPhone ne peut pas protéger une clé avec %@"
+            "value": "Cet appareil ne peut pas protéger une clé avec %@"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह iPhone %@ से कुंजी को सुरक्षित नहीं रख सकता"
+            "value": "यह डिवाइस %@ से कुंजी को सुरक्षित नहीं रख सकता"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone ini tidak dapat melindungi kunci dengan %@"
+            "value": "Perangkat ini tidak dapat melindungi kunci dengan %@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo iPhone non può proteggere una chiave con %@"
+            "value": "Questo dispositivo non può proteggere una chiave con %@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このiPhoneでは%@で鍵を保護できません"
+            "value": "このデバイスでは%@で鍵を保護できません"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 iPhone에서는 %@(으)로 키를 보호할 수 없습니다"
+            "value": "이 기기에서는 %@(으)로 키를 보호할 수 없습니다"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze iPhone kan geen sleutel met %@ beveiligen"
+            "value": "Dit apparaat kan geen sleutel met %@ beveiligen"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ten iPhone nie może chronić klucza za pomocą %@"
+            "value": "To urządzenie nie może chronić klucza za pomocą %@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este iPhone não consegue proteger uma chave com %@"
+            "value": "Este dispositivo não consegue proteger uma chave com %@"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este iPhone não consegue proteger uma chave com %@"
+            "value": "Este dispositivo não consegue proteger uma chave com %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Этот iPhone не может защитить ключ с помощью %@"
+            "value": "Это устройство не может защитить ключ с помощью %@"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Den här iPhonen kan inte skydda en nyckel med %@"
+            "value": "Den här enheten kan inte skydda en nyckel med %@"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone เครื่องนี้ไม่สามารถป้องกันคีย์ด้วย %@ ได้"
+            "value": "อุปกรณ์นี้ไม่สามารถป้องกันคีย์ด้วย %@ ได้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu iPhone bir anahtarı %@ ile koruyamıyor"
+            "value": "Bu cihaz bir anahtarı %@ ile koruyamıyor"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Цей iPhone не може захистити ключ за допомогою %@"
+            "value": "Цей пристрій не може захистити ключ за допомогою %@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone này không thể bảo vệ khóa bằng %@"
+            "value": "Thiết bị này không thể bảo vệ khóa bằng %@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此 iPhone 无法使用 %@ 保护密钥"
+            "value": "此设备 无法使用 %@ 保护密钥"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這部 iPhone 無法使用 %@ 保護金鑰"
+            "value": "這部裝置 無法使用 %@ 保護金鑰"
           }
         }
       }

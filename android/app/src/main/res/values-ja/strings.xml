@@ -6,7 +6,7 @@
     <string name="webview_too_old">Plain WalletにはAndroid System WebView %1$d以降が必要です。Play Storeでアップデートしてください。</string>
     <string name="fingerprint_turn_on">指紋によるロック解除をオンにする</string>
     <string name="fingerprint_unlock">Plain Walletのロックを解除</string>
-    <string name="fingerprint_changed">このスマートフォンの指紋または画面ロックが変更されたため、指紋によるロック解除はオフになりました。パスワードでロックを解除し、設定でもう一度オンにしてください。</string>
+    <string name="fingerprint_changed">このデバイスの指紋または画面ロックが変更されたため、指紋によるロック解除はオフになりました。パスワードでロックを解除し、設定でもう一度オンにしてください。</string>
     <string name="use_password">パスワードを使用</string>
     <string name="secret_in_address_bar">シードフレーズまたは秘密鍵のようです。Webサイトには絶対に入力しないでください。</string>
     <string name="write_to">%1$s までご連絡ください</string>

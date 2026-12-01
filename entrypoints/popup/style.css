@@ -35,7 +35,8 @@ dialog { --box: var(--paper); }
    Dynamic Type setting (ios/PlainWallet: textSize); larger text gets the narrow layout at the end. */
 body { margin: 0; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); min-width: 348px; box-sizing: border-box; background: var(--paper); color: var(--ink); -webkit-tap-highlight-color: transparent; }
 #app { display: flex; flex-direction: column; gap: 12px; max-width: 420px; margin: 0 auto; }
-body.sidebar { min-width: 0; }
+/* a sidebar, and the apps' windows, which can be narrower than a popup: an iPad app in Slide Over is 320px wide */
+body:is(.sidebar, .app) { min-width: 0; }
 /* The apps fill the screen, so an approval's Approve and Reject can sit at the bottom, under your thumb (.bar) */
 body.app #app { min-height: calc(100dvh - 32px - env(safe-area-inset-bottom)); }
 /* The apps' page, which their window sizes (an extension popup sizes itself to what's in it, which this would rule out),
@@ -246,10 +247,32 @@ dd.skeleton { width: calc(64rem / 14); height: calc(13rem / 14); margin-block: c
   #app:has(> .favorites) > .wallet { grid-column: 1; display: flex; flex-direction: column; gap: 12px; }
   #app:has(> .favorites) > .favorites { grid-column: 2; grid-template-columns: repeat(auto-fill, minmax(min(calc(72rem / 14), 100%), 1fr)); }
 }
+.favorites > h3 { display: none; }
+
+/* Tablets and unfolded foldables: the phones' and tablets' app (body.mobile: not the Mac's, nor the extension) on a page
+   760px or wider, which is a Pixel Tablet's 800dp in portrait, a Pixel Fold's inner display, an iPad's full screen
+   either way up (iPad Pro 13": 1032 by 1376) except an iPad mini upright (744pt), and an Android phone on its side.
+   Narrower wide pages (that iPad mini, some foldables' inner displays held upright) keep the two columns above.
+   Wider columns, the favorites in a box of their own beside the wallet, the screens without favorites (unlocking,
+   setting up, an approval) in a wider column, and the dialogs (Send, Settings…) as a sheet down the side rather than
+   a card in the middle, so the home screen stays in view beside them. */
+@media (min-width: 760px) {
+  body.mobile { padding-inline: 24px; }
+  body.mobile #app { max-width: 560px; }
+  body.mobile #app:has(> .favorites) { grid-template-columns: minmax(360px, 460px) minmax(0, 440px); gap: 16px 32px; max-width: none; }
+  body.mobile #app > .favorites { grid-template-columns: repeat(auto-fill, minmax(min(calc(88rem / 14), 100%), 1fr)); gap: 8px; padding: 12px; background: var(--box); border: 1px solid var(--rule); border-radius: var(--radius); }
+  body.mobile .favorites > h3 { display: block; grid-column: 1 / -1; margin: 4px 0 0; }
+  body.mobile .favorites p { border: 0; }
+  body.mobile dialog { width: 440px; max-width: calc(100vw - 48px); height: 100dvh; max-height: none; margin: 0; margin-inline-start: auto; padding-bottom: max(20px, env(safe-area-inset-bottom)); border-radius: 0; border-start-start-radius: 20px; border-end-start-radius: 20px; }
+  @media (prefers-reduced-motion: no-preference) {
+    body.mobile dialog[open] { transition: opacity 0.2s ease-out; } /* fades in where it stays, rather than sliding past the edge */
+    @starting-style { body.mobile dialog[open] { opacity: 0; } }
+  }
+}
 
 /* Text too large for the page's width (a phone at the larger Dynamic Type sizes): label over value, a select on a line
-   of its own, and fewer favorites to a row. Below 20rem: never at the default size, where the apps' page
-   is at least 316px wide. */
+   of its own, and fewer favorites to a row. Below 20rem (280px): at the default size only a dialog in an
+   iPad's Slide Over (320pt, 280px inside its padding); the page there is 288px, and a phone's at least 316px. */
 @container app (max-width: 20rem) {
   dl:not(.balances) { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
   dl:not(.balances) dt:not(:first-child) { margin-top: 8px; }

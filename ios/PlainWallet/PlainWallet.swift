@@ -104,6 +104,8 @@ final class Main: UIViewController, WKScriptMessageHandler, WKScriptMessageHandl
         home.addAction(UIAction { [unowned self] _ in
             if !wallet.isHidden && url != nil { showWallet(false) } else { openWallet() }
         }, for: .primaryActionTriggered)
+        star.isPointerInteractionEnabled = true // an iPad's pointer highlights them
+        home.isPointerInteractionEnabled = true
         bar.addArrangedSubview(field)
         bar.addArrangedSubview(home)
         bar.spacing = 4
@@ -132,7 +134,8 @@ final class Main: UIViewController, WKScriptMessageHandler, WKScriptMessageHandl
         // the screen's edge and keep clear of the home indicator themselves. The edges' distances are set in
         // viewWillLayoutSubviews. Nothing else depends on the width: folding an iPhone Duo just resizes these views,
         // and the pages lay themselves out (style.css), so the session, a form or an approval in them carries over
-        // (PlainWalletTests/FoldTests.swift). Portrait only, on the Duo too: unfolded, it's nearly square already.
+        // (PlainWalletTests/FoldTests.swift). iPhones are portrait only, the Duo too: unfolded, it's nearly square
+        // already. An iPad turns every way and shares its screen (Split View, Stage Manager): those resize these views too.
         edges = [column.topAnchor.constraint(equalTo: view.topAnchor), column.leftAnchor.constraint(equalTo: view.leftAnchor),
                  view.bottomAnchor.constraint(equalTo: column.bottomAnchor), view.rightAnchor.constraint(equalTo: column.rightAnchor)]
         NSLayoutConstraint.activate([
@@ -202,6 +205,12 @@ final class Main: UIViewController, WKScriptMessageHandler, WKScriptMessageHandl
     }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { wallet?.isHidden == false ? .lightContent : .default }
+
+    // With a keyboard (an iPad's), ⌘L goes to the address bar, as in Safari.
+    override var keyCommands: [UIKeyCommand]? {
+        bar.isHidden ? [] : [UIKeyCommand(title: String(localized: "Search or type web address"), action: #selector(focusAddress), input: "l", modifierFlags: .command)]
+    }
+    @objc func focusAddress() { address.becomeFirstResponder() }
 
     func active(_ on: Bool) {
         inactive = !on
@@ -632,7 +641,7 @@ final class Main: UIViewController, WKScriptMessageHandler, WKScriptMessageHandl
         authenticate(String(localized: "Turn on \(biometry().name) unlock")) { [self] _ in
             SecItemDelete(Self.keychain as CFDictionary)
             guard let access = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, .biometryCurrentSet, nil)
-            else { return fingerprint(String(localized: "This iPhone can't keep a key behind \(biometry().name)")) }
+            else { return fingerprint(String(localized: "This device can't keep a key behind \(biometry().name)")) }
             var item = Self.keychain
             item[kSecValueData] = Data(key.utf8)
             item[kSecAttrAccessControl] = access
@@ -658,7 +667,7 @@ final class Main: UIViewController, WKScriptMessageHandler, WKScriptMessageHandl
                 break
             case errSecItemNotFound, errSecAuthFailed:
                 forgetFingerprint()
-                fingerprint(String(localized: "\(name) or the passcode on this iPhone changed, so \(name) unlock is off. Unlock with your password and turn it on again in Settings."))
+                fingerprint(String(localized: "\(name) or the passcode on this device changed, so \(name) unlock is off. Unlock with your password and turn it on again in Settings."))
             case let status:
                 fingerprint(Self.why(status))
             }

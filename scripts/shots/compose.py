@@ -4,11 +4,12 @@
 # en-US in appstore/listing.md) at every store size, plus the 1024x500 feature graphic with its `## Feature graphic
 # tagline`, in one headless Chrome, and checks every frame's layout in the page: the caption takes at most two lines,
 # and every box hugs its content and stays 24 px or more from the edges and from the next box. Arabic is laid out right
-# to left. Raw shots: <raw>/<target>/<UI language>/<n>.png, a target being ios (6.9" iPhone), duo-outer, duo-inner,
+# to left. Raw shots: <raw>/<target>/<UI language>/<n>.png, a target being ios (6.9" iPhone), ipad (13"), duo-outer, duo-inner,
 # phone, tab7, tab10 or mac (mac.sh's, drawn in the Mac's windows; only with SHOTS_TARGETS=mac, which composes just
 # the targets it lists, "feature" being the feature graphic). The windows over the Mac's Safari stay inside it. Writes
 # JPEGs to
 #   appstore/screenshots/<locale>/<n>.jpg                      iPhone 6.9" (1320x2868)
+#   appstore/screenshots/<locale>/ipad/<n>.jpg                 iPad 13" (2064x2752)
 #   appstore/screenshots/<locale>/duo-outer|duo-inner/<n>.jpg   iPhone Duo (1398x2034 and 2007x2853)
 #   appstore/screenshots/<locale>/mac/<n>.jpg                  Mac (2880x1800)
 #   fastlane/metadata/android/<Play code>/images/{phone,sevenInch,tenInch}Screenshots/<n>.jpg and featureGraphic.jpg
@@ -30,7 +31,7 @@ LOCALES = {
     'id': ('id', 'id'), 'vi': ('vi', 'vi'), 'th': ('th', 'th'),
 }
 TARGETS = {  # final size
-    'ios': (1320, 2868), 'duo-outer': (1398, 2034), 'duo-inner': (2007, 2853),
+    'ios': (1320, 2868), 'ipad': (2064, 2752), 'duo-outer': (1398, 2034), 'duo-inner': (2007, 2853),
     'phone': (1080, 2160), 'tab7': (1200, 1920), 'tab10': (1600, 2560), 'mac': (2880, 1800),
 }
 PLAY = {'phone': 'phoneScreenshots', 'tab7': 'sevenInchScreenshots', 'tab10': 'tenInchScreenshots'}
@@ -258,7 +259,7 @@ def jobs():
                     continue
                 if target == 'ios':
                     out = os.path.join(repo, 'appstore/screenshots', loc, f'{n}.jpg')
-                elif target.startswith('duo'):
+                elif target.startswith('duo') or target == 'ipad':
                     out = os.path.join(repo, 'appstore/screenshots', loc, target, f'{n}.jpg')
                 else:
                     out = os.path.join(repo, 'fastlane/metadata/android', play, 'images', PLAY[target], f'{n}.jpg')

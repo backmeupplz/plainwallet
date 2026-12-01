@@ -110,11 +110,13 @@ class ListingTests(unittest.TestCase):
     def test_appstore_listings_read_sections_and_screenshots(self):
         root = tree({"listing.md": "# x\n\n## Name (max 30)\nPlain Wallet\n\n## Description (max 4000)\nOne.\n\nTwo.\n",
                      "de-DE/listing.md": "## Name (max 30)\nPlain Wallet DE\n", "screenshots/de-DE/2.jpg": b"2", "screenshots/de-DE/1.jpg": b"1",
-                     "screenshots/de-DE/duo-outer/1.jpg": b"duo", "screenshots/de-DE/mac/10.jpg": b"m10", "screenshots/de-DE/mac/9.jpg": b"m9"})
+                     "screenshots/de-DE/duo-outer/1.jpg": b"duo", "screenshots/de-DE/mac/10.jpg": b"m10", "screenshots/de-DE/mac/9.jpg": b"m9",
+                     "screenshots/de-DE/ipad/1.jpg": b"pad"})
         listings = appstore_listings(root)
-        self.assertEqual(listings["en-US"], ({"Name": "Plain Wallet", "Description": "One.\n\nTwo."}, {"ios": [], "macos": []}))
-        self.assertEqual([f.name for f in listings["de-DE"][1]["ios"]], ["1.jpg", "2.jpg"], "Duo sets stay in the repo; the API has no Duo type")
-        self.assertEqual([f.name for f in listings["de-DE"][1]["macos"]], ["9.jpg", "10.jpg"])
+        self.assertEqual(listings["en-US"], ({"Name": "Plain Wallet", "Description": "One.\n\nTwo."}, {"APP_IPHONE_67": [], "APP_IPAD_PRO_3GEN_129": [], "APP_DESKTOP": []}))
+        self.assertEqual([f.name for f in listings["de-DE"][1]["APP_IPHONE_67"]], ["1.jpg", "2.jpg"], "Duo sets stay in the repo; the API has no Duo type")
+        self.assertEqual([f.read_bytes() for f in listings["de-DE"][1]["APP_IPAD_PRO_3GEN_129"]], [b"pad"])
+        self.assertEqual([f.name for f in listings["de-DE"][1]["APP_DESKTOP"]], ["9.jpg", "10.jpg"])
 
 
 class FakeListingStore(FakeAppStore):
@@ -177,7 +179,9 @@ class AppStoreListingTests(unittest.TestCase):
     def setUp(self):
         root = tree({"listing.md": "## Name (max 30)\nPlain Wallet\n\n## Subtitle (max 30)\nWallet\n\n## Keywords (max 100)\neth\n\n## Description (max 4000)\nEnglish.\n",
                      "de-DE/listing.md": "## Name (max 30)\nPlain Wallet DE\n\n## Keywords (max 100)\nkrypto\n\n## Promotional text (max 170)\nNeu.\n\n## Description (max 4000)\nDeutsch.\n",
-                     "screenshots/de-DE/1.jpg": b"de1", "screenshots/de-DE/2.jpg": b"de2", "screenshots/de-DE/mac/1.jpg": b"mac1"})
+                     "screenshots/en-US/1.jpg": b"en1", "screenshots/en-US/ipad/1.jpg": b"enpad",
+                     "screenshots/de-DE/1.jpg": b"de1", "screenshots/de-DE/2.jpg": b"de2", "screenshots/de-DE/ipad/1.jpg": b"pad1",
+                     "screenshots/de-DE/mac/1.jpg": b"mac1"})
         self.listings = appstore_listings(root)
 
     def store(self, **kw):
@@ -192,20 +196,32 @@ class AppStoreListingTests(unittest.TestCase):
         outcome = submit.appstore(APPLE_META, {"ASC_KEY_P8": "x", "ASC_KEY_ID": "i", "ASC_ISSUER_ID": "s"}, MemoryJournal("appstore"), {}, api=fake, upload=fake.upload,
                                   pause=lambda s: None, listings=self.listings, put=lambda op, data: fake.put.append((op["url"], data)))
         ios, mac = outcome["platforms"]
-        self.assertEqual(ios["listing"], {"names": ["de-DE"], "texts": ["de-DE", "en-US"], "screenshots": ["de-DE"]})
+        self.assertEqual(ios["listing"], {"names": ["de-DE"], "texts": ["de-DE", "en-US"], "screenshots": ["de-DE", "en-US"]})
         self.assertEqual(mac["listing"]["screenshots"], ["de-DE"], "en-US has no Mac set here: it keeps what the store shows")
         de_info = next(l for l in fake.locs["appInfoLocalizations"].values() if l["locale"] == "de-DE")
         self.assertEqual((de_info["name"], de_info["privacyPolicyUrl"]), ("Plain Wallet DE", "https://p"))
         de_ios = next(l for l in fake.locs["appStoreVersionLocalizations"].values() if l["locale"] == "de-DE" and l["parent"] == "ios")
         self.assertEqual((de_ios["keywords"], de_ios["promotionalText"], de_ios["supportUrl"]), ("krypto", "Neu.", "https://s"))
-        self.assertEqual([d for _, d in fake.put], [b"de1", b"de2", b"mac1"])
-        sets = {kind: sorted(s["sum"] for s in fake.shots.values() if fake.sets[s["set"]] == (loc, kind)) for loc, kind in fake.sets.values()}
-        self.assertEqual(sets, {"APP_IPHONE_67": sorted(hashlib.md5(b).hexdigest() for b in (b"de1", b"de2")), "APP_DESKTOP": [hashlib.md5(b"mac1").hexdigest()]})
-        self.assertEqual({fake.locs["appStoreVersionLocalizations"][loc]["parent"]: kind for loc, kind in fake.sets.values()}, {"ios": "APP_IPHONE_67", "mac": "APP_DESKTOP"})
+        self.assertEqual([d for _, d in fake.put], [b"de1", b"de2", b"pad1", b"en1", b"enpad", b"mac1"])
+        md5 = lambda *data: sorted(hashlib.md5(b).hexdigest() for b in data)
+        sets = {(fake.locs["appStoreVersionLocalizations"][loc]["locale"], kind): sorted(s["sum"] for s in fake.shots.values() if fake.sets[s["set"]] == (loc, kind))
+                for loc, kind in fake.sets.values()}
+        self.assertEqual(sets, {("de-DE", "APP_IPHONE_67"): md5(b"de1", b"de2"), ("de-DE", "APP_IPAD_PRO_3GEN_129"): md5(b"pad1"), ("de-DE", "APP_DESKTOP"): md5(b"mac1"),
+                                ("en-US", "APP_IPHONE_67"): md5(b"en1"), ("en-US", "APP_IPAD_PRO_3GEN_129"): md5(b"enpad")})
+        self.assertEqual(sorted((fake.locs["appStoreVersionLocalizations"][loc]["parent"], kind) for loc, kind in fake.sets.values()),
+                         [("ios", "APP_IPAD_PRO_3GEN_129"), ("ios", "APP_IPAD_PRO_3GEN_129"), ("ios", "APP_IPHONE_67"), ("ios", "APP_IPHONE_67"), ("mac", "APP_DESKTOP")])
         # Each platform's listing comes before its review submission: iOS's screenshots, its review, the Mac's, its review
         order = [w[1].split("/")[0] for w in fake.writes if w[1].split("/")[0] in ("appScreenshots", "reviewSubmissions")]
         self.assertEqual([k for i, k in enumerate(order) if not i or order[i - 1] != k],
                          ["reviewSubmissions", "appScreenshots", "reviewSubmissions", "appScreenshots", "reviewSubmissions"], "the first pulls the older iOS review")
+
+    def test_without_an_en_us_ipad_set_nothing_changes_in_the_store(self):
+        fake = self.store()
+        listings = {locale: (texts, {**files, "APP_IPAD_PRO_3GEN_129": [] if locale == "en-US" else files["APP_IPAD_PRO_3GEN_129"]}) for locale, (texts, files) in self.listings.items()}
+        with self.assertRaisesRegex(ValueError, "No en-US App Store screenshots for APP_IPAD_PRO_3GEN_129"):
+            submit.appstore(APPLE_META, {"ASC_KEY_P8": "x", "ASC_KEY_ID": "i", "ASC_ISSUER_ID": "s"}, MemoryJournal("appstore"), {}, api=fake, upload=fake.upload,
+                            pause=lambda s: None, listings=listings, put=lambda op, data: fake.put.append(data))
+        self.assertEqual((fake.writes, fake.put), ([], []), "it stops before uploading a build or pulling a review")
 
     def test_in_sync_listing_writes_nothing_more(self):
         fake = self.store()

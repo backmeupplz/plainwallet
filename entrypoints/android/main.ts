@@ -11,6 +11,8 @@ const app = (globalThis as any).plainwalletApp as { send(msg: object): void; lis
 // The Mac app has no browser of its own (dapps use the Safari extension), so no favorites; and it keeps the auto-lock
 // switch: the phones lock whenever you leave the app, the Mac only when it sleeps or its screen locks.
 const mac = (globalThis as any).plainwalletNative.platform === 'macos'
+// The phones' and tablets' app, which gets a wide layout on a tablet or an unfolded phone (style.css)
+document.body.classList.toggle('mobile', !mac)
 
 background.main()
 extras.autolockSetting = mac
@@ -29,7 +31,7 @@ addEventListener('plainwallet-render', () => {
 if (!mac) extras.home = () => {
   const nav = h('nav', { className: 'favorites', ariaLabel: t('Favorite sites') })
   void browser.storage.local.get('favorites').then(({ favorites = [] }: { favorites?: { url: string; title: string; icon?: string }[] }) =>
-    nav.replaceChildren(...(favorites.length ? favorites.map(({ url, title, icon }) => {
+    nav.replaceChildren(h('h3', { className: 'label' }, t('Favorite sites')), ...(favorites.length ? favorites.map(({ url, title, icon }) => {
       const host = new URL(url).hostname.replace(/^www\./, '')
       return h('button', { title: `${title} · ${url}`, onclick: () => browser.tabs.create({ url }) },
         icon ? h('img', { src: icon, alt: '' }) : h('span', {}, host[0]!.toUpperCase()), h('span', {}, host))
@@ -91,8 +93,8 @@ function settings(open = false) {
     h('summary', {}, name === 'fingerprint' ? t('Fingerprint unlock:') : t('{method} unlock:', { method: name }), ' ', h('span', {}, fingerprint.enabled ? t('on') : t('off'))),
     h('div', { className: 'dialog-content' },
       h('p', {}, name === 'fingerprint'
-        ? t('Unlock with your fingerprint instead of typing the password, which keeps working. Android keeps the wallet key behind your fingerprint; adding or removing a fingerprint on the phone turns this off.')
-        : t('Unlock with {method} instead of typing the password, which keeps working. The iPhone keeps the wallet key behind {method}; changing {method} on the phone turns this off.', { method: name })),
+        ? t('Unlock with your fingerprint instead of typing the password, which keeps working. Android keeps the wallet key behind your fingerprint; adding or removing a fingerprint on this device turns this off.')
+        : t('Unlock with {method} instead of typing the password, which keeps working. This device keeps the wallet key behind {method}; changing {method} on it turns this off.', { method: name })),
       ...(fingerprint.enabled ? [h('button', { onclick: () => app.send({ type: 'fingerprint-disable' }) }, t('Turn off'))]
         : [h('label', {}, t('Your password'), pw), h('button', { className: 'primary', onclick: turnOn }, t('Turn on'))]),
       failure))

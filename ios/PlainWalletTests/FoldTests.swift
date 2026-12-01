@@ -160,6 +160,60 @@ final class FoldTests: WalletPageTestCase {
         try snapshot("pill")
     }
 
+    func testAnIPadGetsTheWideLayoutAndKeepsTheSendFormThroughTurnsAndSplitView() async throws {
+        // A watch-only wallet with a starred site, so its home screen has favorites; the send form open over it.
+        try await js("""
+            const type = (input, value) => { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })) }
+            ;(await until(() => document.querySelectorAll('#app > button')[2])).click() // Watch an address
+            const inputs = await until(() => document.querySelectorAll('#app input').length === 3 && document.querySelectorAll('#app input'))
+            type(inputs[0], '0x000000000000000000000000000000000000dEaD')
+            type(inputs[1], 'ipad test password'); type(inputs[2], 'ipad test password')
+            document.querySelector('#app button.primary').click()
+            await until(() => document.querySelector('#app > .wallet'))
+            await browser.storage.local.set({ favorites: [{ url: 'https://example.com/', title: 'Example' }] })
+            dispatchEvent(new Event('plainwallet-render')) // as when the app shows the wallet (entrypoints/android)
+            await until(() => document.querySelector('.favorites button'))
+            document.querySelector('.wallet button.primary').click()
+            const [to, amount] = await until(() => document.querySelector('dialog[open]')?.querySelectorAll('input'))
+            to.value = '0x000000000000000000000000000000000000bEEF'; amount.value = '0.25'
+            """)
+        let place = """
+            const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] }
+            return JSON.stringify([box('.wallet'), box('.favorites'), box('dialog[open]'), [innerWidth, innerHeight, document.documentElement.scrollWidth]])
+            """
+        // An iPad Pro 13" either way up, then half and a third of its screen beside another app, then back
+        for (size, name) in [(CGSize(width: 1032, height: 1376), "portrait"), (CGSize(width: 1376, height: 1032), "landscape"),
+                             (CGSize(width: 678, height: 1032), "half"), (CGSize(width: 320, height: 1032), "slide-over"),
+                             (CGSize(width: 1032, height: 1376), "portrait-again")] {
+            try await resize(to: size)
+            let form = try await js("return [...document.querySelector('dialog[open]')?.querySelectorAll('input') ?? []].map((i) => i.value).join()")
+            XCTAssertEqual(form, "0x000000000000000000000000000000000000bEEF,0.25", "\(name): the send form closed or lost what was typed")
+            let r = try JSONDecoder().decode([[Double]].self, from: Data(try await js(place).utf8))
+            let (wallet, favorites, dialog, page) = (r[0], r[1], r[2], r[3])
+            XCTAssertEqual(page[2], page[0], "\(name): the page scrolls sideways")
+            if page[0] >= 760 {
+                XCTAssertGreaterThan(favorites[0], wallet[2], "\(name): the favorites are beside the wallet")
+                XCTAssertGreaterThanOrEqual(wallet[2] - wallet[0], 360, "\(name): the wallet's column")
+                XCTAssertEqual(dialog[2], page[0], accuracy: 0.5, "\(name): the dialog is a sheet down the side")
+                XCTAssertEqual(dialog[3] - dialog[1], page[1], accuracy: 0.5, "\(name): the side sheet takes the page's height")
+                XCTAssertLessThan(dialog[0], page[0] - 400)
+            } else if page[0] <= 560 {
+                XCTAssertEqual(dialog[3], page[1], accuracy: 0.5, "\(name): the dialog is a sheet up from the bottom")
+            }
+            try snapshot("ipad-\(name)")
+        }
+    }
+
+    /** Resizes the window to `size` (an iPad's, or a part of its screen), with the size class iPadOS gives it */
+    func resize(to size: CGSize) async throws {
+        main.covering = []
+        window.traitOverrides.horizontalSizeClass = size.width >= 678 ? .regular : .compact
+        window.frame = CGRect(origin: .zero, size: size)
+        window.layoutIfNeeded()
+        let width = String(Int(main.wallet.bounds.width))
+        try await until("the wallet page is \(width) wide") { (try? await self.js("return innerWidth")) == width }
+    }
+
     /** The address bar and the wallet page show, and none of `occluded` covers them. */
     func clear(of occluded: [CGRect]) throws {
         main.view.layoutIfNeeded()
@@ -179,7 +233,8 @@ final class FoldTests: WalletPageTestCase {
         let screen = window.windowScene!.coordinateSpace.bounds.size
         var covered = false
         if #available(iOS 27.1, *) { covered = !window.reservedRegions(kind: .occlusion).isEmpty }
-        let frame = size == .regular ? Self.unfolded : covered ? screen : Self.phone
+        // (an iPad reports what covers its screen too, the window controls: it's no folded phone)
+        let frame = size == .regular ? Self.unfolded : covered && screen.width < 600 ? screen : Self.phone
         main.covering = size == .regular ? [Self.innerPill] : nil
         window.traitOverrides.horizontalSizeClass = size
         window.frame = CGRect(origin: .zero, size: frame)
