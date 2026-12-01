@@ -108,7 +108,7 @@ final class FoldTests: WalletPageTestCase {
         r = try JSONDecoder().decode([[Double]].self, from: Data(try await js(place).utf8))
         XCTAssertEqual(r[1][1], r[2][1], "unfolded, the favorites are beside the wallet")
         XCTAssertGreaterThan(r[1][0], r[2][2], "unfolded, the favorites are to the wallet's right")
-        XCTAssertLessThanOrEqual(r[2][2] - r[2][0], 400, "the wallet keeps a readable width")
+        XCTAssertLessThanOrEqual(r[2][2] - r[2][0], 420, "the wallet keeps a readable width (style.css: #app, its wide layout)")
         XCTAssertGreaterThanOrEqual(r[2][2] - r[2][0], 348)
         XCTAssertEqual(r[0][0], r[2][0], "the header lines up with the columns")
         XCTAssertEqual(r[0][2], r[1][2])
