@@ -7,6 +7,7 @@ import base64
 from contextlib import contextmanager
 import hashlib
 import hmac
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -26,7 +27,7 @@ from build import require, release_version, BUNDLE_ID, TEAM
 
 class APIError(Exception):
     def __init__(self, status, reason=""):
-        self.status = status
+        self.status, self.reason = status, reason
         super().__init__("HTTP " + str(status) + (": " + reason if reason else "") + "; inspect store console")
 
 
@@ -93,6 +94,18 @@ def multipart(fields, files):
         path = Path(path)
         parts.append((f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"; filename="{path.name}"\r\nContent-Type: application/zip\r\n\r\n').encode() + path.read_bytes() + b"\r\n")
     return b"".join(parts) + (f"--{boundary}--\r\n").encode(), "multipart/form-data; boundary=" + boundary
+
+
+def reachable(url):
+    """The status of a plain GET, no credentials and no redirects followed; None without an answer"""
+    try:
+        with build_opener(NoRedirect).open(Request(url, headers={"User-Agent": "plainwallet-release"}), timeout=30) as r:
+            return r.status
+    except HTTPError as e:
+        e.close()
+        return e.code
+    except (OSError, HTTPException):  # URLError, timeouts, dropped connections
+        return None
 
 
 def needed(env, *names):
@@ -179,7 +192,17 @@ class Journal:
         item = self.api(url, method="POST", body=record)
         self.assets[name] = item
 
-    def once(self, operation, call, project):
+    def attempt(self, operation):
+        """The operation's current attempt: the first, or after a store refused one (an -refused record), the next"""
+        n, current = 1, operation
+        while self.name(current, "refused") in self.assets:
+            n += 1
+            current = operation + "-" + str(n)
+        return current
+
+    def once(self, operation, call, project, refused=lambda e: False):
+        """refused(e) says an API error is a definite no-write: it is recorded, so a rerun may make the call again"""
+        operation = self.attempt(operation)
         done = self.name(operation, "receipt")
         existing = self.read(done)
         if existing is not None:
@@ -187,7 +210,13 @@ class Journal:
         marker = self.name(operation, "started")
         require(marker not in self.assets, "Uncertain " + operation + ": inspect store and journal; never blindly repeat")
         self.put(marker, {"state": "started"})
-        result = project(call())
+        try:
+            response = call()
+        except APIError as e:
+            if refused(e):
+                self.put(self.name(operation, "refused"), {"state": "refused", "status": e.status, "reason": e.reason})
+            raise
+        result = project(response)
         self.put(done, result)
         return result
 
@@ -199,13 +228,23 @@ def older(version, than):
         return False
 
 
+# The privacy policy the Chrome listing links: review refuses a submission when it isn't reachable.
+PRIVACY_POLICY = "https://plainwallet.app/privacy"
+
+
+def chrome_refused(e):
+    """:publish refusing a submission that doesn't meet the requirements (say an unreachable privacy policy) writes
+    nothing: no submission, the uploaded draft stays as it was"""
+    return e.status == 400 and "INVALID_ARGUMENT" in e.reason and "does not meet the requirements" in e.reason
+
+
 def chrome(meta, env, journal, api=request, pause=time.sleep):
     name = "publishers/" + env["CHROME_PUBLISHER_ID"] + "/items/" + env["CHROME_ITEM_ID"]
     base = "https://chromewebstore.googleapis.com/v2/" + name
     token = env["GOOGLE_ACCESS_TOKEN"]
     status = api(base + ":fetchStatus", token)
     require(not status.get("takenDown") and not status.get("warned"), "Chrome policy warning/takedown requires owner action")
-    review = journal.read(journal.name("review", "receipt"))
+    review = journal.read(journal.name(journal.attempt("review"), "receipt"))
     for key in ("submittedItemRevisionStatus", "publishedItemRevisionStatus"):
         revision = status.get(key, {})
         if any(c.get("crxVersion") == meta["version"] for c in revision.get("distributionChannels", [])):
@@ -216,6 +255,8 @@ def chrome(meta, env, journal, api=request, pause=time.sleep):
                 # fetchStatus does not expose publishType; old/uncertain reviews may be held.
                 require(review and review.get("publishType") == "DEFAULT_PUBLISH" and review.get("deployPercentage") == 100, "Chrome pending review lacks automatic-publication receipt; explicit owner reconciliation required")
             return {"store": "chrome", "version": meta["version"], "item": name, "state": state, "existing": True, "publication": "public" if state == "PUBLISHED" else "automatic-after-approval"}
+    status_code = reachable(PRIVACY_POLICY)
+    require(status_code == 200, "Chrome privacy policy " + PRIVACY_POLICY + " answers " + str(status_code) + ", not 200: review would refuse the submission; nothing cancelled, uploaded or published")
     # Owner decision (2026-10-04, 2026-10-10): a new release replaces an older version still in review, or one that was
     # rejected or cancelled (nothing to cancel then). Never a held, newer or unrecognized submission.
     pending = status.get("submittedItemRevisionStatus")
@@ -243,7 +284,7 @@ def chrome(meta, env, journal, api=request, pause=time.sleep):
         pause(10)
         state = api(base + ":fetchStatus", token).get("lastAsyncUploadState")
     require(state == "SUCCEEDED", "Chrome upload not successful; no review requested")
-    submitted = journal.once("review", lambda: api(base + ":publish", token, method="POST", body={"publishType": "DEFAULT_PUBLISH", "deployInfos": [{"deployPercentage": 100}], "skipReview": False, "blockOnWarnings": True}), lambda r: {"name": r.get("name"), "state": r.get("state"), "publishType": "DEFAULT_PUBLISH", "deployPercentage": 100})
+    submitted = journal.once("review", lambda: api(base + ":publish", token, method="POST", body={"publishType": "DEFAULT_PUBLISH", "deployInfos": [{"deployPercentage": 100}], "skipReview": False, "blockOnWarnings": True}), lambda r: {"name": r.get("name"), "state": r.get("state"), "publishType": "DEFAULT_PUBLISH", "deployPercentage": 100}, refused=chrome_refused)
     require(submitted["state"] in ("PENDING_REVIEW", "PUBLISHED"), "Chrome did not confirm automatic publication/review; reconcile in console")
     return {"store": "chrome", "version": meta["version"], "item": name, **submitted, "publication": "public" if submitted["state"] == "PUBLISHED" else "automatic-after-approval"}
 

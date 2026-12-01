@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy policy | Plain Wallet</title>
+    <meta name="description" content="Plain Wallet has no servers, accounts, analytics or telemetry. What stays on your device and what is sent over the network, only to do what you ask." />
+    <link rel="canonical" href="https://plainwallet.app/privacy" />
+    <!-- The text of PRIVACY.md: change both together (test-privacy.js compares them). -->
+    <style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem;line-height:1.5;overflow-wrap:break-word;color:#111;background:#fff}a{color:#0b57d0}@media (prefers-color-scheme:dark){body{color:#e8eaf0;background:#151929}a{color:#8ab4f8}}</style>
+  </head>
+  <body>
+    <main>
+      <h1>Privacy policy</h1>
+      <p>Plain Wallet has no servers, accounts, analytics or telemetry. Its developer receives no data from it.</p>
+      <p><strong>Stored on your device only.</strong> Your seed phrases and private keys, encrypted with your password, plus your account addresses, nicknames, networks, tokens and connected sites. Uninstalling the extension or resetting the wallet deletes them. The Mac app and its Safari extension are the exception: deleting the app leaves their shared data in <code>~/Library/Group Containers/ACWP4F58HZ.com.borodutch.plainwallet</code>, so reset the wallet first.</p>
+      <p><strong>Sent over the network, only to do what you ask:</strong></p>
+      <ul>
+        <li>To the RPC endpoint of the selected network (a public endpoint by default, or one you or a site you approved configured): your address, to read balances, and the transactions you sign, to broadcast them. That provider also sees your IP address.</li>
+        <li>To websites you connect: the address of the account you connected, and the signatures and transaction hashes you approve.</li>
+        <li>To DeBank, only when you click the history button: your address, in the page it opens.</li>
+        <li>Android and iOS apps only: what you type in the address bar, if it isn't a web address, to DuckDuckGo as a search. The sites you open see what any browser would show them. Favorite sites stay on your device.</li>
+        <li>To the same RPC, each transaction you review, to simulate it before you approve.</li>
+        <li>Only if you enter a Jev API key in Settings, for each transaction or signature you review:
+          <ul>
+            <li>to Blockscout (on Ethereum, Base, Arbitrum, OP Mainnet and Polygon): the addresses of the contract called and of whoever gets to spend your tokens, to look up whether they are verified, how old they are and whether they are flagged;</li>
+            <li>to Sourcify (sourcify.dev): the first 4 bytes of the calldata, to name the function called when its contract isn't verified;</li>
+            <li>to TypeSafe (api.typesafe.ai), with your key: the network, the site's hostname and page title, the recipient, value, the wallet's description of the call, the simulation result and lookups, or the message or typed data you are asked to sign.</li>
+          </ul>
+          <p>Each of them also sees your IP address.</p>
+        </li>
+      </ul>
+      <p>Nothing is sold or shared with anyone else, or used for anything other than running the wallet.</p>
+      <p>Questions: email <a href="mailto:plainwallet@borodutch.com">plainwallet@borodutch.com</a>, or open an issue at <a href="https://github.com/backmeupplz/plainwallet/issues">https://github.com/backmeupplz/plainwallet/issues</a>.</p>
+      <p><a href="/">Plain Wallet home page</a></p>
+    </main>
+  </body>
+</html>

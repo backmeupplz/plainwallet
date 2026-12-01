@@ -52,6 +52,9 @@ class ReleaseTests(unittest.TestCase):
         Path("release-out").mkdir()
         for name in ("chrome.zip", "firefox.zip", "firefox-source.zip", "android.aab"):
             Path("release-out", name).write_bytes(b"synthetic artifact")
+        # The Chrome privacy policy check, offline: answers 200 unless a test says otherwise.
+        self.privacy = patch("submit.reachable", return_value=200).start()
+        self.addCleanup(patch.stopall)
     def tearDown(self):
         os.chdir(self.cwd)
         self.tmp.cleanup()
@@ -383,6 +386,63 @@ class ReleaseTests(unittest.TestCase):
             return {"submittedItemRevisionStatus": {"state": "STAGED", "distributionChannels": [{"crxVersion": "0.2.3"}]}}
         with self.assertRaisesRegex(ValueError, "STAGED is held"):
             chrome(META, ENV, MemoryJournal(), staged)
+
+    def test_chrome_unreachable_privacy_policy_cancels_uploads_and_publishes_nothing(self):
+        def api(url, token, **kw):
+            self.assertEqual(kw.get("method", "GET"), "GET")
+            return {"submittedItemRevisionStatus": {"state": "PENDING_REVIEW", "distributionChannels": [{"crxVersion": "0.2.2"}]}}
+        for answer in (503, 301, None):
+            with self.subTest(answer=answer):
+                self.privacy.return_value = answer
+                journal = MemoryJournal()
+                with self.assertRaisesRegex(ValueError, "privacy policy https://plainwallet.app/privacy answers " + str(answer)):
+                    chrome(META, ENV, journal, api)
+                self.assertEqual(journal.assets, {})
+        self.privacy.assert_called_with("https://plainwallet.app/privacy")
+
+    def test_chrome_publish_refused_for_requirements_reruns_once_without_reupload(self):
+        journal, writes, remote = MemoryJournal(), [], {}
+        refusal = [submit.APIError(400, "INVALID_ARGUMENT Your submission does not meet the requirements to be published.")]
+        def api(url, token, **kw):
+            if url.endswith(":fetchStatus"):
+                return remote
+            writes.append(url.rsplit(":", 1)[1])
+            if url.endswith(":upload"):
+                return {"uploadState": "SUCCEEDED", "crxVersion": META["version"]}
+            if refusal:
+                raise refusal.pop()
+            remote["submittedItemRevisionStatus"] = {"state": "PENDING_REVIEW", "distributionChannels": [{"crxVersion": META["version"]}]}
+            return {"state": "PENDING_REVIEW"}
+        with self.assertRaisesRegex(APIError, "does not meet the requirements"):
+            chrome(META, ENV, journal, api)
+        self.assertEqual(journal.read(journal.name("review", "refused"))["status"], 400)
+        # the rerun publishes again, from the upload's receipt; then a third run only reads the new receipt
+        self.assertEqual(chrome(META, ENV, journal, api)["state"], "PENDING_REVIEW")
+        self.assertEqual(chrome(META, ENV, journal, api)["existing"], True)
+        self.assertEqual(writes, ["upload", "publish", "publish"])
+        self.assertEqual(sorted(journal.assets), sorted(journal.name(op, kind) for op, kind in (("upload", "started"), ("upload", "receipt"), ("review", "started"), ("review", "refused"), ("review-2", "started"), ("review-2", "receipt"))))
+        # Submitted by hand in the dashboard after the refusal: no receipt proves automatic publication, so no publish.
+        journal, writes[:] = MemoryJournal(), []
+        refusal.append(submit.APIError(400, "INVALID_ARGUMENT Your submission does not meet the requirements to be published."))
+        remote.clear()
+        with self.assertRaises(APIError):
+            chrome(META, ENV, journal, api)
+        remote["submittedItemRevisionStatus"] = {"state": "PENDING_REVIEW", "distributionChannels": [{"crxVersion": META["version"]}]}
+        with self.assertRaisesRegex(ValueError, "lacks automatic-publication receipt"):
+            chrome(META, ENV, journal, api)
+        self.assertEqual(writes, ["upload", "publish"])
+        # Any other publish error stays uncertain: the rerun stops without publishing.
+        for error in (submit.APIError(400, "FAILED_PRECONDITION Item is not ready"), submit.APIError(500, "INTERNAL does not meet the requirements"), RuntimeError("Network outcome uncertain")):
+            with self.subTest(error=str(error)):
+                journal, writes[:] = MemoryJournal(), []
+                refusal.append(error)
+                remote.clear()
+                with self.assertRaises(type(error)):
+                    chrome(META, ENV, journal, api)
+                self.assertNotIn(journal.name("review", "refused"), journal.assets)
+                with self.assertRaisesRegex(ValueError, "Uncertain review"):
+                    chrome(META, ENV, journal, api)
+                self.assertEqual(writes, ["upload", "publish"])
 
     def test_chrome_validation_failure_never_submits(self):
         def api(url, token, **kw):
