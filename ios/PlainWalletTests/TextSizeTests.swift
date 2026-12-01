@@ -71,6 +71,13 @@ final class TextSizeTests: WalletPageTestCase {
             """)
         try await laidOut("the seed screen")
         try snapshot("seed")
+        // A smaller accessibility size, where too small a minimum for the narrow layout's words (style.css: ol) would put
+        // two to a row on a narrow screen (an iPhone Duo's cover) and break them; with eight letters to every word, the
+        // longest there are (only on the page: the wallet is made from the phrase it generated)
+        try await js("for (const li of document.querySelectorAll('#app ol li')) li.textContent = 'abstract'")
+        try await textSize(.accessibilityMedium)
+        try await laidOut("the seed screen at a smaller accessibility size")
+        try await textSize(Self.largest)
 
         try await js("""
             document.querySelector('#app button.primary').click() // I saved it, create wallet
@@ -125,7 +132,8 @@ final class TextSizeTests: WalletPageTestCase {
 
     /**
      Fails with whatever on the page (or the dialog open over it) runs off the screen or out of the dialog, has its text
-     cut off, or overlaps something else: its controls, headings, rows and seed words, and the seed words' numbers.
+     cut off, or overlaps something else: its controls, headings, rows and seed words, each seed word on one line with
+     its number.
      */
     func laidOut(_ screen: String) async throws {
         let problems = try await js("""
@@ -135,12 +143,19 @@ final class TextSizeTests: WalletPageTestCase {
               ...[...document.body.querySelectorAll('*')].filter((e) => !e.matches('input, textarea') && getComputedStyle(e).display !== 'inline' && e.scrollWidth > e.clientWidth + 1)
                 .map((e) => `  inside ${name(e)}: ${e.scrollWidth} > ${e.clientWidth}`))
             const scope = document.querySelector('dialog[open]') ?? document.getElementById('app'), within = scope.getBoundingClientRect()
+            // An approval's buttons stay at the bottom of the screen over what scrolls under them (style.css: .bar): measured
+            // scrolled to the end, where they're in their own place under the rest.
+            const page = document.scrollingElement, top = page.scrollTop
+            if (scope.id === 'app') page.scrollTop = page.scrollHeight
+            if (scope.id === 'app' && page.scrollTop + page.clientHeight < page.scrollHeight - 1) problems.push(`the page doesn't scroll to its end`)
             if (within.left < 0 || within.right > width) problems.push(`${scope.tagName} runs off the screen: ${within.left}–${within.right} of ${width}`)
             const items = [...scope.querySelectorAll('button, input:not([type=checkbox]), select, textarea, h1, h2, h3, li, dt, dd, pre, strong, summary')]
               .filter((e) => e.getClientRects().length && !e.closest('[hidden]'))
             for (const e of items) {
-              const r = e.getBoundingClientRect()
-              if (r.left < within.left - 0.5 || r.right > within.right + 0.5) problems.push(`${name(e)} runs out: ${r.left}–${r.right} of ${within.left}–${within.right}`)
+              // Back's and the account button's negative margin pulls their padding out, so their text lines up with the rest.
+              const r = e.getBoundingClientRect(), style = getComputedStyle(e)
+              const left = r.left - Math.min(0, parseFloat(style.marginLeft)), right = r.right + Math.min(0, parseFloat(style.marginRight))
+              if (left < within.left - 0.5 || right > within.right + 0.5) problems.push(`${name(e)} runs out: ${left}–${right} of ${within.left}–${within.right}`)
               // Fields scroll what's typed in them; anything else that's wider inside than out is cut off.
               if (!e.matches('input, select, textarea') && getComputedStyle(e).display !== 'inline' && e.scrollWidth > e.clientWidth + 1) problems.push(`${name(e)} is cut off: ${e.scrollWidth} > ${e.clientWidth}`)
             }
@@ -149,23 +164,16 @@ final class TextSizeTests: WalletPageTestCase {
               const [p, q] = [a.getBoundingClientRect(), b.getBoundingClientRect()]
               if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 0.5 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0.5) problems.push(`${name(a)} and ${name(b)} overlap`)
             }
-            // A seed word's number sits left of it: in the list's padding, or after the word before it on its row.
-            for (const ol of scope.querySelectorAll('ol')) {
-              const words = [...ol.children], start = ol.getBoundingClientRect().left + ol.clientLeft
-              words.forEach((li, i) => {
-                const probe = Object.assign(document.createElement('span'), { textContent: `${i + 1}. ` })
-                probe.style.font = `${getComputedStyle(li, '::marker').fontSize} ${getComputedStyle(li).fontFamily}`
-                probe.style.whiteSpace = 'pre'
-                document.body.append(probe)
-                const number = probe.getBoundingClientRect().width
-                probe.remove()
-                const left = li.getBoundingClientRect().left, before = words[i - 1]
-                const range = document.createRange()
-                if (before) range.selectNodeContents(before)
-                const end = before && before.getBoundingClientRect().top === li.getBoundingClientRect().top ? range.getBoundingClientRect().right : start
-                if (left - number < end - 0.5) problems.push(`seed word ${i + 1}'s number (${number}px) doesn't fit in the ${left - end}px before it`)
-              })
+            // A seed word's number is in its box, before it (style.css: ol): both on one line, the word not broken.
+            for (const [i, li] of [...scope.querySelectorAll('ol > li')].entries()) {
+              const range = document.createRange()
+              range.selectNodeContents(li)
+              const lines = range.getClientRects(), text = range.getBoundingClientRect()
+              if (getComputedStyle(li).listStylePosition !== 'inside') problems.push(`seed word ${i + 1}'s number isn't in its box`)
+              if (lines.length > 1 || text.top - li.getBoundingClientRect().top - li.clientTop - parseFloat(getComputedStyle(li).paddingTop) > text.height / 2)
+                problems.push(`seed word ${i + 1} and its number don't fit on one line`)
             }
+            page.scrollTop = top
             return problems.join('\\n')
             """)
         XCTAssertEqual(problems, "", "on \(screen)")

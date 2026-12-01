@@ -196,19 +196,19 @@ button.account strong { min-width: 0; overflow: hidden; text-overflow: ellipsis;
 .chevron { margin-block-end: 3px; transform: rotate(45deg); opacity: 0.6; }
 .tag { flex: none; padding: 2px 8px; font-size: calc(11rem / 14); font-weight: 600; color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); border-radius: 999px; }
 .card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 16px 16px; text-align: center; border-radius: 24px; box-shadow: 0 1px 2px var(--shade), 0 12px 32px -16px var(--shade); }
-button:is(.pill, .chip) { width: auto; max-width: 100%; min-height: 32px; gap: 8px; padding: 4px 14px; font-size: calc(13rem / 14); white-space: nowrap; border: 0; border-radius: 999px; }
+/* on one line while it fits; the network's name, then the address, wrap only when the text is too large for that */
+button:is(.pill, .chip) { width: auto; max-width: 100%; min-height: 32px; gap: 8px; padding: 4px 14px; font-size: calc(13rem / 14); border: 0; border-radius: 999px; }
 @media (pointer: coarse) { button:is(.pill, .chip) { min-height: 40px; } }
 button.pill { color: var(--pen); background: var(--pen-soft); }
 button.chip { font-weight: 500; color: var(--muted); background: var(--paper); }
-.chip .mono { overflow-wrap: normal; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
 /* the card's whole width, so it isn't shrunk to fit (Firefox would then break the symbol between letters); only a
    number too long for the line breaks, never the symbol */
 .hero { display: flex; align-self: stretch; justify-content: center; align-items: baseline; gap: 8px; margin-top: 6px; font-size: calc(36rem / 14); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .hero > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .hero > :last-child { flex: none; white-space: nowrap; font-size: calc(18rem / 14); font-weight: 600; letter-spacing: 0; color: var(--muted); }
 .hero .skeleton { width: calc(150rem / 14); height: calc(36rem / 14); border-radius: 10px; }
-.card .actions { align-self: stretch; margin-top: 8px; flex-wrap: nowrap; }
+.card .actions { align-self: stretch; margin-top: 8px; }
 .tokens { display: flex; flex-direction: column; gap: 8px; }
 .section-head { display: flex; align-items: center; justify-content: space-between; margin-block-end: -6px; }
 .section-head h3.label { margin: 0; }
@@ -253,6 +253,9 @@ dd.skeleton { width: calc(64rem / 14); height: calc(13rem / 14); margin-block: c
   dl:not(.balances) { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
   dl:not(.balances) dt:not(:first-child) { margin-top: 8px; }
   .row > select { flex-basis: 100%; }
-  ol { grid-template-columns: repeat(auto-fill, minmax(min(10ch, 100%), 1fr)); } /* the longest word, and the next one's number */
+  ol { grid-template-columns: repeat(auto-fill, minmax(min(calc(12ch + 22px), 100%), 1fr)); } /* the longest word, its number and its box */
+  button.account { flex-wrap: wrap; } /* your nickname in full, on more lines, and (watch-only) under it if it must */
+  button.account strong { max-width: calc(100% - 16px); white-space: normal; overflow-wrap: anywhere; text-align: start; } /* the chevron beside it */
+  button.account .tag { order: 1; } /* after the chevron, so the chevron never drops to a line of its own */
   .favorites { grid-template-columns: repeat(auto-fill, minmax(min(calc(72rem / 14), 100%), 1fr)); }
 }
