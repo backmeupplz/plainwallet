@@ -184,8 +184,9 @@ dialog::backdrop { background: #0a0d1a8c; }
 .brand { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-block: 28px 8px; }
 .brand img { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 8px 24px var(--shade); }
 .brand h1 { font-size: calc(22rem / 14); }
-/* a seed phrase: numbered words, three to a row */
-ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 0; list-style-position: inside; font: calc(14rem / 14) var(--mono); }
+/* a seed phrase: numbered words, as many to a row as fit the longest word (eight letters) on one line with its number
+   in its box: two in the popup and on most phones, three on a wider screen, one at the largest text sizes */
+ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(calc(12ch + 22px), 100%), 1fr)); gap: 8px; margin: 0; padding: 0; list-style-position: inside; font: calc(14rem / 14) var(--mono); }
 li { padding: 8px 10px; background: var(--box); border: 1px solid var(--rule); border-radius: 10px; overflow-wrap: anywhere; }
 li::marker { color: var(--muted); font-size: calc(11rem / 14); }
 
@@ -247,13 +248,12 @@ dd.skeleton { width: calc(64rem / 14); height: calc(13rem / 14); margin-block: c
 }
 
 /* Text too large for the page's width (a phone at the larger Dynamic Type sizes): label over value, a select on a line
-   of its own, and fewer seed words and favorites to a row. Below 20rem: never at the default size, where the apps' page
+   of its own, and fewer favorites to a row. Below 20rem: never at the default size, where the apps' page
    is at least 316px wide. */
 @container app (max-width: 20rem) {
   dl:not(.balances) { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
   dl:not(.balances) dt:not(:first-child) { margin-top: 8px; }
   .row > select { flex-basis: 100%; }
-  ol { grid-template-columns: repeat(auto-fill, minmax(min(calc(12ch + 22px), 100%), 1fr)); } /* the longest word, its number and its box */
   button.account { flex-wrap: wrap; } /* your nickname in full, on more lines, and (watch-only) under it if it must */
   button.account strong { max-width: calc(100% - 16px); white-space: normal; overflow-wrap: anywhere; text-align: start; } /* the chevron beside it */
   button.account .tag { order: 1; } /* after the chevron, so the chevron never drops to a line of its own */

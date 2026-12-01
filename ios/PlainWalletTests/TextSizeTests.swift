@@ -71,12 +71,17 @@ final class TextSizeTests: WalletPageTestCase {
             """)
         try await laidOut("the seed screen")
         try snapshot("seed")
-        // A smaller accessibility size, where too small a minimum for the narrow layout's words (style.css: ol) would put
+        // A smaller accessibility size, where too small a minimum for the seed words (style.css: ol) would put
         // two to a row on a narrow screen (an iPhone Duo's cover) and break them; with eight letters to every word, the
         // longest there are (only on the page: the wallet is made from the phrase it generated)
         try await js("for (const li of document.querySelectorAll('#app ol li')) li.textContent = 'abstract'")
         try await textSize(.accessibilityMedium)
         try await laidOut("the seed screen at a smaller accessibility size")
+        // Then the larger sizes short of those, and the default, where three to a row didn't fit on a phone (style.css: ol)
+        for size in [UIContentSizeCategory.extraExtraExtraLarge, .extraExtraLarge, .large] {
+            try await textSize(size)
+            try await laidOut("the seed screen at \(size.rawValue)")
+        }
         try await textSize(Self.largest)
 
         try await js("""
