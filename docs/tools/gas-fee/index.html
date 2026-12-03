@@ -129,7 +129,7 @@
     </header>
     <main>
       <h1>Ethereum gas fee calculator</h1>
-      <p class="lede">A transaction fee is the gas it uses times the price of each unit of gas, and the price is quoted in gwei. A plain ETH transfer uses 21,000 gas, so at 30 gwei it costs 630,000 gwei, which is 0.00063 ETH. Pick Ethereum or Base, read the current fee from a public node or type your own, and see the cost in gwei, ETH and dollars.</p>
+      <p class="lede">An Ethereum transaction fee is gas used times the gas price in gwei. A plain ETH transfer takes 21,000 gas, so at 30 gwei it costs 630,000 gwei (0.00063 ETH). Pick Ethereum or Base, pull live fees from a public node or enter your own, and get the total in gwei, ETH, and USD.</p>
 
       <div class="row">
         <div>
@@ -164,7 +164,7 @@
           <input id="gas" inputmode="numeric" autocomplete="off" value="21000" />
         </div>
       </div>
-      <p id="status" class="out note" role="status">The fields hold example numbers until you read the current fee or change them.</p>
+      <p id="status" class="out note" role="status">Example numbers are loaded until you read the live fee or type your own.</p>
       <p id="error" class="out bad" role="alert"></p>
       <div class="big" id="total" aria-live="polite"></div>
 
@@ -173,28 +173,28 @@
         <thead><tr><th scope="col">Transaction</th><th scope="col">Gas used</th><th scope="col">Fee in ETH</th><th scope="col">Fee in USD</th></tr></thead>
         <tbody id="presets"></tbody>
       </table>
-      <p class="note">A plain ETH transfer always uses 21,000 gas. The other two are rough, round figures: a token transfer commonly uses between about 45,000 and 65,000 gas and a swap on a decentralized exchange between about 120,000 and 200,000, depending on the contract. Your wallet shows the real estimate before you confirm.</p>
+      <p class="note">A plain ETH transfer always takes 21,000 gas. The other two rows are rough ranges: a token transfer usually lands around 45,000 to 65,000 gas, and a DEX swap takes around 120,000 to 200,000 depending on the contract. Your wallet gives you the actual estimate before you sign.</p>
 
       <h2>How the fee is worked out</h2>
-      <p>Since the London upgrade (EIP-1559) every block has a base fee, set by the protocol from how full the previous blocks were, and it is burned. On top of it you may offer a priority fee, which goes to the block producer. What you pay per unit of gas is the base fee plus the priority fee, and the fee is that price times the gas the transaction actually uses. The number a wallet shows before you send is usually a maximum: a transaction pays the base fee of its own block, which can be lower than the cap you set, and any difference is not charged.</p>
-      <p>This page multiplies exact integers: your gwei values become whole numbers of wei, and the fee is shown in gwei, ETH and, using the ETH price in the box, dollars. The dollar figure is approximate because the price moves; edit it to any price you want to test.</p>
+      <p>Since EIP-1559 (the London upgrade), every block sets a base fee based on how full recent blocks were, and the protocol burns that part. You can add a priority tip on top for the block producer. Your cost per gas unit is base fee plus tip, multiplied by the gas the transaction uses. Wallets normally display a worst-case cap before you sign; you only pay the actual base fee of the block that includes your transaction, so any leftover cap stays in your balance.</p>
+      <p>The math here uses exact integers. Your gwei inputs convert to whole wei, and the page formats the fee in gwei, ETH, and an approximate dollar total using whatever ETH price you put in the box.</p>
 
       <h2>Where the current fee comes from</h2>
-      <p>The button asks a public node, <a href="https://www.publicnode.com/">PublicNode</a>, for the latest block's base fee and for its suggested priority fee, and asks the network's Chainlink ETH/USD price feed (read with a plain contract call on the same node) for the price. That is a read-only request from your browser: no wallet, no address and nothing you typed is sent, but the node does see your IP address as any website does. If the node does not answer within five seconds, the fields keep your numbers and you can type your own.</p>
-      <p><strong>Base</strong> is a layer 2, and its fee has a second part this page leaves out: the cost of posting the transaction's data to Ethereum, which is added to the fee on top of the amount shown here and is usually small next to Ethereum's fee. Fees on both networks can change from one block to the next, and the figure is an estimate, not a quote.</p>
+      <p>Clicking the button queries <a href="https://www.publicnode.com/">PublicNode</a> for the latest block's base fee, a suggested priority tip, and Chainlink's ETH/USD price feed via a read-only contract call on the same node. Your browser sends the request directly without any wallet or address attached, though PublicNode sees your IP address just like any website. If the RPC doesn't reply in five seconds, the calculator leaves your numbers alone so you can type your own.</p>
+      <p><strong>Base</strong> is a layer 2 network, so real transactions also pay a data-posting fee to Ethereum that this tool leaves out. That extra part is usually tiny next to mainnet fees, and fees on both chains move block by block, so treat these numbers as estimates rather than quotes.</p>
 
       <h2>Worked examples</h2>
-      <p>I ran these through this page's own code on November 15, 2026 with a made-up price of 30 gwei (base fee 29 plus a tip of 1) and ETH at $3,000. The figures are examples, not today's fees.</p>
+      <p>I ran these through this page on November 15, 2026 using an example price of 30 gwei (29 base fee plus a 1 gwei tip) and ETH at $3,000:</p>
       <ul>
-        <li><strong>ETH transfer, 21,000 gas:</strong> 630,000 gwei, which is 0.00063 ETH, or $1.89.</li>
-        <li><strong>Token transfer, 65,000 gas:</strong> 1,950,000 gwei, which is 0.00195 ETH, or $5.85.</li>
-        <li><strong>Swap, 150,000 gas:</strong> 4,500,000 gwei, which is 0.0045 ETH, or $13.50.</li>
-        <li><strong>The same ETH transfer at 0.01 gwei</strong>, a price Base and other layer 2 networks often have: 210 gwei, which is 0.00000021 ETH, or less than $0.001.</li>
+        <li><strong>ETH transfer, 21,000 gas:</strong> 630,000 gwei, or 0.00063 ETH ($1.89).</li>
+        <li><strong>Token transfer, 65,000 gas:</strong> 1,950,000 gwei, or 0.00195 ETH ($5.85).</li>
+        <li><strong>Swap, 150,000 gas:</strong> 4,500,000 gwei, or 0.0045 ETH ($13.50).</li>
+        <li><strong>The same ETH transfer at 0.01 gwei</strong> (typical on Base and other layer 2 chains): 210 gwei, or 0.00000021 ETH (under $0.001).</li>
       </ul>
-      <p>To turn between gwei and ETH on their own, use the <a href="/tools/eth-units/">wei, gwei and ETH converter</a>.</p>
+      <p>If you only need to convert between units, use the <a href="/tools/eth-units/">wei, gwei and ETH converter</a>.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> shows the fee before you sign: an open-source Ethereum wallet for Chrome, Android and Mac in about 3,200 lines of TypeScript you can read.</p>
+        <p><strong>Plain Wallet</strong> shows the fee before you sign. It's an open-source Ethereum wallet for Chrome, Android, and Mac in about 3,200 lines of readable TypeScript.</p>
         <p><a href="/?utm_source=tool&amp;utm_campaign=gas-fee">See Plain Wallet</a></p>
       </div>
     </main>
