@@ -151,7 +151,7 @@
     </header>
     <main>
       <h1>Kalkylator för gasavgift på Ethereum</h1>
-      <p class="lede">En transaktionsavgift är den gas transaktionen använder gånger priset per gasenhet, och priset anges i gwei. En vanlig ETH-överföring använder 21 000 gas, så vid 30 gwei kostar den 630 000 gwei, vilket är 0.00063 ETH. Välj Ethereum eller Base, läs av den aktuella avgiften från en publik nod eller skriv in din egen, och se kostnaden i gwei, ETH och dollar.</p>
+      <p class="lede">En transaktionsavgift på Ethereum är använd gas gånger gaspriset i gwei. En vanlig ETH-överföring tar 21 000 gas, så vid 30 gwei kostar den 630 000 gwei (0.00063 ETH). Välj Ethereum eller Base, hämta aktuella avgifter från en publik nod eller skriv in dina egna, och få summan i gwei, ETH och USD.</p>
 
       <div class="row">
         <div>
@@ -186,7 +186,7 @@
           <input id="gas" inputmode="numeric" autocomplete="off" value="21000" />
         </div>
       </div>
-      <p id="status" class="out note" role="status">Fälten innehåller exempelvärden tills du läser av den aktuella avgiften eller ändrar dem.</p>
+      <p id="status" class="out note" role="status">Exempelvärden är inlästa tills du läser av den aktuella avgiften eller skriver in dina egna.</p>
       <p id="error" class="out bad" role="alert"></p>
       <div class="big" id="total" aria-live="polite"></div>
 
@@ -195,28 +195,28 @@
         <thead><tr><th scope="col">Transaktion</th><th scope="col">Använd gas</th><th scope="col">Avgift i ETH</th><th scope="col">Avgift i USD</th></tr></thead>
         <tbody id="presets"></tbody>
       </table>
-      <p class="note">En vanlig ETH-överföring använder alltid 21 000 gas. De andra två är ungefärliga, avrundade värden: en tokenöverföring använder vanligtvis mellan cirka 45 000 och 65 000 gas och ett byte på en decentraliserad börs mellan cirka 120 000 och 200 000, beroende på kontraktet. Din plånbok visar den verkliga uppskattningen innan du bekräftar.</p>
+      <p class="note">En vanlig ETH-överföring tar alltid 21 000 gas. De andra två raderna är ungefärliga spann: en tokenöverföring hamnar vanligtvis runt 45 000 till 65 000 gas, och ett byte på en DEX tar omkring 120 000 till 200 000 beroende på kontraktet. Din plånbok ger dig den faktiska uppskattningen innan du signerar.</p>
 
       <h2>Så räknas avgiften ut</h2>
-      <p>Sedan London-uppgraderingen (EIP-1559) har varje block en basavgift, som protokollet sätter utifrån hur fulla de föregående blocken var, och den bränns. Ovanpå den kan du erbjuda en prioritetsavgift, som går till blockproducenten. Det du betalar per gasenhet är basavgiften plus prioritetsavgiften, och avgiften är det priset gånger den gas transaktionen faktiskt använder. Siffran som en plånbok visar innan du skickar är oftast ett maxbelopp: en transaktion betalar basavgiften för sitt eget block, som kan vara lägre än taket du satt, och mellanskillnaden debiteras inte.</p>
-      <p>Den här sidan multiplicerar exakta heltal: dina gwei-värden görs om till hela antal wei, och avgiften visas i gwei, ETH och, med hjälp av ETH-priset i rutan, dollar. Dollarbeloppet är ungefärligt eftersom priset rör sig; ändra det till vilket pris du vill testa.</p>
+      <p>Sedan EIP-1559 (London-uppgraderingen) sätter varje block en basavgift utifrån hur fulla de senaste blocken var, och protokollet bränner den delen. Ovanpå det kan du lägga till dricks som prioritetsavgift till blockproducenten. Din kostnad per gasenhet är basavgiften plus dricksen, multiplicerat med den gas transaktionen använder. Plånböcker visar normalt ett tak för värsta fall innan du signerar; du betalar bara den faktiska basavgiften för blocket som tar med din transaktion, så allt som blir över av taket stannar kvar i ditt saldo.</p>
+      <p>Beräkningen här använder exakta heltal. Dina värden i gwei omvandlas till hela wei, och sidan visar avgiften i gwei, ETH och som ett ungefärligt dollarbelopp utifrån det ETH-pris du skriver in i rutan.</p>
 
       <h2>Varifrån den aktuella avgiften kommer</h2>
-      <p>Knappen frågar en publik nod, <a href="https://www.publicnode.com/">PublicNode</a>, efter det senaste blockets basavgift och nodens föreslagna prioritetsavgift, och frågar nätverkets Chainlink-prisflöde för ETH/USD (som läses med ett vanligt kontraktsanrop på samma nod) efter priset. Det är en skrivskyddad förfrågan från din webbläsare: ingen plånbok, ingen adress och inget du har skrivit skickas, men noden ser din IP-adress, precis som alla webbplatser gör. Om noden inte svarar inom fem sekunder behåller fälten dina värden och du kan skriva in egna.</p>
-      <p><strong>Base</strong> är ett lager 2-nätverk, och avgiften där har en andra del som den här sidan lämnar utanför: kostnaden för att publicera transaktionens data på Ethereum, som läggs till avgiften ovanpå beloppet som visas här och oftast är liten jämfört med Ethereums avgift. Avgifterna på båda nätverken kan ändras från ett block till nästa, och siffran är en uppskattning, inte en offert.</p>
+      <p>När du klickar på knappen frågar sidan <a href="https://www.publicnode.com/">PublicNode</a> efter det senaste blockets basavgift, föreslagen prioritetsdricks och Chainlinks ETH/USD-prisflöde via ett läsanrop till kontraktet på samma nod. Din webbläsare skickar förfrågan direkt utan någon plånbok eller adress kopplad till den, men PublicNode ser din IP-adress precis som vilken webbplats som helst. Om RPC-noden inte svarar inom fem sekunder låter kalkylatorn dina siffror stå kvar så att du kan skriva in dina egna.</p>
+      <p><strong>Base</strong> är ett lager 2-nätverk, så riktiga transaktioner betalar också en avgift för att publicera data på Ethereum som det här verktyget inte räknar med. Den extra delen är oftast väldigt liten jämfört med avgifterna på huvudnätet, och avgifterna på båda kedjorna ändras från block till block, så se de här siffrorna som uppskattningar snarare än fasta priser.</p>
 
       <h2>Uträknade exempel</h2>
-      <p>Jag har kört dessa genom den här sidans egen kod den 15 november 2026 med ett påhittat pris på 30 gwei (basavgift 29 plus en driks på 1) och ETH på $3 000. Siffrorna är exempel, inte dagens avgifter.</p>
+      <p>Jag körde de här exemplen på den här sidan den 15 november 2026 med ett exempelpris på 30 gwei (29 i basavgift plus 1 gwei i dricks) och ETH på $3 000:</p>
       <ul>
-        <li><strong>ETH-överföring, 21 000 gas:</strong> 630 000 gwei, vilket är 0.00063 ETH, eller $1.89.</li>
-        <li><strong>Tokenöverföring, 65 000 gas:</strong> 1 950 000 gwei, vilket är 0.00195 ETH, eller $5.85.</li>
-        <li><strong>Byte, 150 000 gas:</strong> 4 500 000 gwei, vilket är 0.0045 ETH, eller $13.50.</li>
-        <li><strong>Samma ETH-överföring vid 0.01 gwei</strong>, ett pris som Base och andra lager 2-nätverk ofta har: 210 gwei, vilket är 0.00000021 ETH, eller under $0.001.</li>
+        <li><strong>ETH-överföring, 21 000 gas:</strong> 630 000 gwei, eller 0.00063 ETH ($1.89).</li>
+        <li><strong>Tokenöverföring, 65 000 gas:</strong> 1 950 000 gwei, eller 0.00195 ETH ($5.85).</li>
+        <li><strong>Byte, 150 000 gas:</strong> 4 500 000 gwei, eller 0.0045 ETH ($13.50).</li>
+        <li><strong>Samma ETH-överföring vid 0.01 gwei</strong> (vanligt på Base och andra lager 2-kedjor): 210 gwei, eller 0.00000021 ETH (under $0.001).</li>
       </ul>
-      <p>Om du bara vill omvandla mellan gwei och ETH kan du använda <a href="/sv/tools/eth-units/">omvandlaren för wei, gwei och ETH</a>.</p>
+      <p>Om du bara behöver omvandla mellan enheter kan du använda <a href="/sv/tools/eth-units/">omvandlaren för wei, gwei och ETH</a>.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> visar avgiften innan du signerar: en Ethereum-plånbok med öppen källkod för Chrome, Android och Mac, på ungefär 3 200 rader TypeScript som du kan läsa.</p>
+        <p><strong>Plain Wallet</strong> visar avgiften innan du signerar. Det är en Ethereum-plånbok med öppen källkod för Chrome, Android och Mac på ungefär 3 200 rader läsbar TypeScript.</p>
         <p><a href="/sv/?utm_source=tool&amp;utm_campaign=gas-fee">Se Plain Wallet</a></p>
       </div>
     </main>

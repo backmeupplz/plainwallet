@@ -151,7 +151,7 @@
     </header>
     <main>
       <h1>Calculateur de frais de gas Ethereum</h1>
-      <p class="lede">Les frais d’une transaction sont le gas qu’elle consomme multiplié par le prix de chaque unité de gas, et ce prix s’exprime en gwei. Un simple transfert d’ETH consomme 21 000 gas : à 30 gwei, il coûte donc 630 000 gwei, soit 0.00063 ETH. Choisissez Ethereum ou Base, lisez les frais actuels auprès d’un nœud public ou saisissez les vôtres, et voyez le coût en gwei, en ETH et en dollars.</p>
+      <p class="lede">Les frais d’une transaction Ethereum correspondent au gas consommé multiplié par le prix du gas en gwei. Un simple transfert d’ETH consomme 21 000 gas : à 30 gwei, il coûte donc 630 000 gwei (0.00063 ETH). Choisissez Ethereum ou Base, récupérez les frais en direct depuis un nœud public ou saisissez les vôtres, pour obtenir le total en gwei, en ETH et en USD.</p>
 
       <div class="row">
         <div>
@@ -186,7 +186,7 @@
           <input id="gas" inputmode="numeric" autocomplete="off" value="21000" />
         </div>
       </div>
-      <p id="status" class="out note" role="status">Les champs contiennent des chiffres d’exemple jusqu’à ce que vous lisiez les frais actuels ou que vous les modifiiez.</p>
+      <p id="status" class="out note" role="status">Des chiffres d’exemple sont chargés jusqu’à ce que vous lisiez les frais en direct ou saisissiez les vôtres.</p>
       <p id="error" class="out bad" role="alert"></p>
       <div class="big" id="total" aria-live="polite"></div>
 
@@ -195,28 +195,28 @@
         <thead><tr><th scope="col">Transaction</th><th scope="col">Gas consommé</th><th scope="col">Frais en ETH</th><th scope="col">Frais en USD</th></tr></thead>
         <tbody id="presets"></tbody>
       </table>
-      <p class="note">Un simple transfert d’ETH consomme toujours 21 000 gas. Les deux autres valeurs sont des ordres de grandeur arrondis : un transfert de jetons consomme couramment entre 45 000 et 65 000 gas environ, et un échange sur une plateforme décentralisée entre 120 000 et 200 000 gas environ, selon le contrat. Votre portefeuille affiche l’estimation réelle avant que vous confirmiez.</p>
+      <p class="note">Un simple transfert d’ETH consomme toujours 21 000 gas. Les deux autres lignes sont des fourchettes approximatives : un transfert de jetons se situe généralement entre 45 000 et 65 000 gas, et un échange sur un DEX demande entre 120 000 et 200 000 gas environ selon le contrat. Votre portefeuille vous donne l’estimation réelle avant que vous ne signiez.</p>
 
       <h2>Comment les frais sont calculés</h2>
-      <p>Depuis la mise à niveau London (EIP-1559), chaque bloc comporte des frais de base, fixés par le protocole selon le remplissage des blocs précédents, et qui sont brûlés. Vous pouvez y ajouter des frais de priorité, qui vont au producteur du bloc. Ce que vous payez par unité de gas, c’est la somme des frais de base et des frais de priorité, et les frais correspondent à ce prix multiplié par le gas que la transaction consomme réellement. Le montant qu’un portefeuille affiche avant l’envoi est généralement un maximum : une transaction paie les frais de base de son propre bloc, qui peuvent être inférieurs au plafond que vous avez fixé, et la différence n’est pas facturée.</p>
-      <p>Cette page multiplie des entiers exacts : vos valeurs en gwei deviennent des nombres entiers de wei, et les frais sont affichés en gwei, en ETH et, d’après le prix de l’ETH saisi dans le champ, en dollars. Le montant en dollars est approximatif, car le prix varie ; modifiez-le pour tester le prix de votre choix.</p>
+      <p>Depuis l’EIP-1559 (la mise à niveau London), chaque bloc fixe des frais de base selon le taux de remplissage des blocs récents, et le protocole brûle cette part. Vous pouvez y ajouter un pourboire de priorité pour le producteur du bloc. Votre coût par unité de gas est la somme des frais de base et du pourboire, et le total correspond à ce montant multiplié par le gas consommé par la transaction. Les portefeuilles affichent habituellement un plafond correspondant au pire cas avant que vous ne signiez ; vous ne payez que les frais de base réels du bloc qui inclut votre transaction, si bien que tout excédent de ce plafond reste sur votre solde.</p>
+      <p>Les calculs ici utilisent des entiers exacts. Vos saisies en gwei sont converties en wei entiers, et la page affiche les frais en gwei, en ETH et sous forme de total approximatif en dollars à partir du prix de l’ETH indiqué dans le champ.</p>
 
       <h2>D’où viennent les frais actuels</h2>
-      <p>Le bouton interroge un nœud public, <a href="https://www.publicnode.com/">PublicNode</a>, pour obtenir les frais de base du dernier bloc et les frais de priorité qu’il suggère, puis interroge le flux de prix ETH/USD de Chainlink sur ce réseau (lu par un simple appel de contrat sur le même nœud) pour obtenir le prix. C’est une requête en lecture seule, envoyée depuis votre navigateur : aucun portefeuille, aucune adresse et rien de ce que vous avez saisi n’est transmis, mais le nœud voit votre adresse IP, comme n’importe quel site web. Si le nœud ne répond pas dans les cinq secondes, les champs gardent vos chiffres et vous pouvez saisir les vôtres.</p>
-      <p><strong>Base</strong> est un réseau de couche 2, et ses frais comportent une seconde part que cette page laisse de côté : le coût de publication des données de la transaction sur Ethereum, qui s’ajoute aux frais affichés ici et reste généralement faible à côté des frais d’Ethereum. Les frais des deux réseaux peuvent changer d’un bloc à l’autre, et le montant est une estimation, pas un devis.</p>
+      <p>Un clic sur le bouton interroge <a href="https://www.publicnode.com/">PublicNode</a> pour obtenir les frais de base du dernier bloc, un pourboire de priorité suggéré et le flux de prix ETH/USD de Chainlink via un appel de contrat en lecture seule sur le même nœud. Votre navigateur envoie directement la requête sans aucun portefeuille ni aucune adresse, même si PublicNode voit votre adresse IP comme n’importe quel site web. Si le RPC ne répond pas dans les cinq secondes, le calculateur laisse vos chiffres tels quels pour que vous puissiez saisir les vôtres.</p>
+      <p><strong>Base</strong> est un réseau de couche 2 ; les transactions réelles paient donc aussi des frais de publication des données sur Ethereum que cet outil laisse de côté. Cette part supplémentaire est généralement minuscule à côté des frais du réseau principal, et les frais sur les deux chaînes évoluent bloc par bloc : considérez ces chiffres comme des estimations plutôt que comme des devis.</p>
 
       <h2>Exemples chiffrés</h2>
-      <p>J’ai fait passer ces exemples dans le code de cette page le 15 novembre 2026, avec un prix fictif de 30 gwei (frais de base de 29 plus un pourboire de 1) et un ETH à 3 000 $. Ce sont des exemples, pas les frais d’aujourd’hui.</p>
+      <p>J’ai testé ces calculs sur cette page le 15 novembre 2026 avec un prix d’exemple de 30 gwei (29 de frais de base plus un pourboire de 1 gwei) et l’ETH à 3 000 $ :</p>
       <ul>
-        <li><strong>Transfert d’ETH, 21 000 gas :</strong> 630 000 gwei, soit 0.00063 ETH, ou 1.89 $.</li>
-        <li><strong>Transfert de jetons, 65 000 gas :</strong> 1 950 000 gwei, soit 0.00195 ETH, ou 5.85 $.</li>
-        <li><strong>Échange, 150 000 gas :</strong> 4 500 000 gwei, soit 0.0045 ETH, ou 13.50 $.</li>
-        <li><strong>Le même transfert d’ETH à 0.01 gwei</strong>, un prix que Base et d’autres réseaux de couche 2 affichent souvent : 210 gwei, soit 0.00000021 ETH, ou moins de 0.001 $.</li>
+        <li><strong>Transfert d’ETH, 21 000 gas :</strong> 630 000 gwei, soit 0.00063 ETH (1.89 $).</li>
+        <li><strong>Transfert de jetons, 65 000 gas :</strong> 1 950 000 gwei, soit 0.00195 ETH (5.85 $).</li>
+        <li><strong>Échange, 150 000 gas :</strong> 4 500 000 gwei, soit 0.0045 ETH (13.50 $).</li>
+        <li><strong>Le même transfert d’ETH à 0.01 gwei</strong> (courant sur Base et d’autres chaînes de couche 2) : 210 gwei, soit 0.00000021 ETH (moins de 0.001 $).</li>
       </ul>
-      <p>Pour convertir uniquement entre gwei et ETH, utilisez le <a href="/fr/tools/eth-units/">convertisseur wei, gwei et ETH</a>.</p>
+      <p>Si vous avez seulement besoin de convertir entre unités, utilisez le <a href="/fr/tools/eth-units/">convertisseur wei, gwei et ETH</a>.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> affiche les frais avant que vous signiez : un portefeuille Ethereum open source pour Chrome, Android et Mac, en environ 3 200 lignes de TypeScript que vous pouvez lire.</p>
+        <p><strong>Plain Wallet</strong> affiche les frais avant que vous ne signiez. C’est un portefeuille Ethereum open source pour Chrome, Android et Mac en environ 3 200 lignes de TypeScript lisibles.</p>
         <p><a href="/fr/?utm_source=tool&amp;utm_campaign=gas-fee">Découvrir Plain Wallet</a></p>
       </div>
     </main>

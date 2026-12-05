@@ -151,7 +151,7 @@
     </header>
     <main>
       <h1>Kalkulator biaya gas Ethereum</h1>
-      <p class="lede">Biaya transaksi adalah gas yang dipakainya dikalikan harga setiap unit gas, dan harga itu dinyatakan dalam gwei. Transfer ETH biasa memakai 21 000 gas, jadi pada 30 gwei biayanya 630 000 gwei, yaitu 0.00063 ETH. Pilih Ethereum atau Base, baca biaya terkini dari node publik atau ketik sendiri, lalu lihat biayanya dalam gwei, ETH, dan dolar.</p>
+      <p class="lede">Biaya transaksi Ethereum adalah gas terpakai dikalikan harga gas dalam gwei. Transfer ETH biasa memakai 21 000 gas, jadi pada 30 gwei biayanya 630 000 gwei (0.00063 ETH). Pilih Ethereum atau Base, ambil biaya terkini dari node publik atau masukkan sendiri, lalu lihat totalnya dalam gwei, ETH, dan USD.</p>
 
       <div class="row">
         <div>
@@ -186,7 +186,7 @@
           <input id="gas" inputmode="numeric" autocomplete="off" value="21000" />
         </div>
       </div>
-      <p id="status" class="out note" role="status">Kolom berisi angka contoh sampai Anda membaca biaya terkini atau mengubahnya.</p>
+      <p id="status" class="out note" role="status">Angka contoh dimuat sampai Anda membaca biaya terkini atau mengetik angka Anda sendiri.</p>
       <p id="error" class="out bad" role="alert"></p>
       <div class="big" id="total" aria-live="polite"></div>
 
@@ -195,28 +195,28 @@
         <thead><tr><th scope="col">Transaksi</th><th scope="col">Gas terpakai</th><th scope="col">Biaya dalam ETH</th><th scope="col">Biaya dalam USD</th></tr></thead>
         <tbody id="presets"></tbody>
       </table>
-      <p class="note">Transfer ETH biasa selalu memakai 21 000 gas. Dua lainnya adalah angka kasar yang dibulatkan: transfer token umumnya memakai sekitar 45 000 sampai 65 000 gas, dan swap di bursa terdesentralisasi sekitar 120 000 sampai 200 000 gas, tergantung kontraknya. Dompet Anda menampilkan perkiraan sebenarnya sebelum Anda mengonfirmasi.</p>
+      <p class="note">Transfer ETH biasa selalu memakai 21 000 gas. Dua baris lainnya adalah kisaran kasar: transfer token biasanya berada di sekitar 45 000 sampai 65 000 gas, dan swap DEX memakai sekitar 120 000 sampai 200 000 tergantung kontraknya. Dompet Anda memberikan perkiraan sebenarnya sebelum Anda menandatangani.</p>
 
       <h2>Cara biaya dihitung</h2>
-      <p>Sejak upgrade London (EIP-1559), setiap blok memiliki biaya dasar yang ditetapkan oleh protokol berdasarkan seberapa penuh blok-blok sebelumnya, dan biaya itu dibakar. Di atasnya Anda dapat menawarkan biaya prioritas, yang diberikan kepada produsen blok. Yang Anda bayar per unit gas adalah biaya dasar ditambah biaya prioritas, dan biayanya adalah harga itu dikalikan gas yang benar-benar dipakai transaksi. Angka yang ditampilkan dompet sebelum Anda mengirim biasanya adalah batas maksimum: transaksi membayar biaya dasar dari bloknya sendiri, yang bisa lebih rendah daripada batas yang Anda tetapkan, dan selisihnya tidak dikenakan.</p>
-      <p>Halaman ini mengalikan bilangan bulat yang tepat: nilai gwei Anda diubah menjadi bilangan bulat wei, dan biayanya ditampilkan dalam gwei, ETH, dan dolar, memakai harga ETH di kotak. Angka dolar hanya perkiraan karena harganya bergerak; ubah ke harga mana pun yang ingin Anda uji.</p>
+      <p>Sejak EIP-1559 (upgrade London), setiap blok menetapkan biaya dasar berdasarkan seberapa penuh blok-blok terakhir, dan protokol membakar bagian tersebut. Anda dapat menambahkan tip prioritas di atasnya untuk produsen blok. Biaya Anda per unit gas adalah biaya dasar ditambah tip, lalu dikalikan gas yang dipakai transaksi untuk mendapat totalnya. Dompet biasanya menampilkan batas maksimum untuk skenario terburuk sebelum Anda menandatangani; Anda hanya membayar biaya dasar aktual dari blok yang memuat transaksi Anda, sehingga sisa batas tersebut tetap berada di saldo Anda.</p>
+      <p>Perhitungan di sini memakai bilangan bulat yang tepat. Masukan gwei Anda diubah menjadi wei bulat, dan halaman ini menampilkan biayanya dalam gwei, ETH, serta perkiraan total dolar berdasarkan harga ETH berapa pun yang Anda masukkan ke kotak.</p>
 
       <h2>Dari mana biaya terkini berasal</h2>
-      <p>Tombol itu meminta kepada node publik, <a href="https://www.publicnode.com/">PublicNode</a>, biaya dasar blok terbaru dan biaya prioritas yang disarankannya, lalu meminta harga dari feed harga ETH/USD Chainlink milik jaringan tersebut (dibaca dengan panggilan kontrak biasa di node yang sama). Itu permintaan baca saja dari peramban Anda: tidak ada dompet, alamat, atau apa pun yang Anda ketik yang dikirim, tetapi node memang melihat alamat IP Anda, seperti situs web mana pun. Jika node tidak menjawab dalam lima detik, kolom tetap berisi angka Anda dan Anda bisa mengetik sendiri.</p>
-      <p><strong>Base</strong> adalah layer 2, dan biayanya punya bagian kedua yang tidak dihitung halaman ini: ongkos mengirim data transaksi ke Ethereum, yang ditambahkan ke biaya di atas jumlah yang ditampilkan di sini dan biasanya kecil dibandingkan biaya Ethereum. Biaya di kedua jaringan bisa berubah dari satu blok ke blok berikutnya, dan angkanya adalah perkiraan, bukan penawaran harga.</p>
+      <p>Mengklik tombol tersebut mengirim kueri ke <a href="https://www.publicnode.com/">PublicNode</a> untuk mengambil biaya dasar blok terbaru, tip prioritas yang disarankan, dan feed harga ETH/USD Chainlink lewat panggilan kontrak baca saja di node yang sama. Peramban Anda mengirim permintaan langsung tanpa dompet atau alamat yang dilampirkan, meski PublicNode melihat alamat IP Anda sama seperti situs web lainnya. Jika RPC tidak menjawab dalam lima detik, kalkulator membiarkan angka Anda apa adanya agar Anda bisa mengetik sendiri.</p>
+      <p><strong>Base</strong> adalah jaringan layer 2, sehingga transaksi nyata juga membayar biaya pengiriman data ke Ethereum yang tidak disertakan alat ini. Bagian tambahan itu biasanya sangat kecil dibandingkan biaya mainnet, dan biaya di kedua jaringan berubah dari blok ke blok, jadi anggap angka-angka ini sebagai perkiraan, bukan penawaran harga.</p>
 
       <h2>Contoh perhitungan</h2>
-      <p>Saya menjalankan contoh-contoh ini melalui kode halaman ini sendiri pada 15 November 2026 dengan harga rekaan 30 gwei (biaya dasar 29 ditambah tip 1) dan ETH seharga $3 000. Angka-angka ini hanya contoh, bukan biaya hari ini.</p>
+      <p>Saya menjalankan contoh-contoh ini lewat halaman ini pada 15 November 2026 dengan harga contoh 30 gwei (biaya dasar 29 ditambah tip 1 gwei) dan harga ETH $3 000:</p>
       <ul>
-        <li><strong>Transfer ETH, 21 000 gas:</strong> 630 000 gwei, yaitu 0.00063 ETH, atau $1.89.</li>
-        <li><strong>Transfer token, 65 000 gas:</strong> 1 950 000 gwei, yaitu 0.00195 ETH, atau $5.85.</li>
-        <li><strong>Swap, 150 000 gas:</strong> 4 500 000 gwei, yaitu 0.0045 ETH, atau $13.50.</li>
-        <li><strong>Transfer ETH yang sama pada 0.01 gwei</strong>, harga yang sering ada di Base dan jaringan layer 2 lainnya: 210 gwei, yaitu 0.00000021 ETH, atau kurang dari $0.001.</li>
+        <li><strong>Transfer ETH, 21 000 gas:</strong> 630 000 gwei, atau 0.00063 ETH ($1.89).</li>
+        <li><strong>Transfer token, 65 000 gas:</strong> 1 950 000 gwei, atau 0.00195 ETH ($5.85).</li>
+        <li><strong>Swap, 150 000 gas:</strong> 4 500 000 gwei, atau 0.0045 ETH ($13.50).</li>
+        <li><strong>Transfer ETH yang sama pada 0.01 gwei</strong> (umum di Base dan jaringan layer 2 lainnya): 210 gwei, atau 0.00000021 ETH (di bawah $0.001).</li>
       </ul>
-      <p>Untuk mengubah gwei dan ETH saja, gunakan <a href="/id/tools/eth-units/">konverter wei, gwei, dan ETH</a>.</p>
+      <p>Jika Anda hanya perlu mengonversi antarsatuan, gunakan <a href="/id/tools/eth-units/">konverter wei, gwei, dan ETH</a>.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> menampilkan biaya sebelum Anda menandatangani: dompet Ethereum sumber terbuka untuk Chrome, Android, dan Mac dalam sekitar 3 200 baris TypeScript yang bisa Anda baca.</p>
+        <p><strong>Plain Wallet</strong> menampilkan biaya sebelum Anda menandatangani. Ini adalah dompet Ethereum sumber terbuka untuk Chrome, Android, dan Mac dalam sekitar 3.200 baris TypeScript yang mudah dibaca.</p>
         <p><a href="/id/?utm_source=tool&amp;utm_campaign=gas-fee">Lihat Plain Wallet</a></p>
       </div>
     </main>

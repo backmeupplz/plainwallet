@@ -151,7 +151,7 @@
     </header>
     <main>
       <h1>以太坊 Gas 費計算器</h1>
-      <p class="lede">交易手續費等於交易所用的 gas 乘以每單位 gas 的價格，價格以 gwei 計價。一般的 ETH 轉帳使用 21,000 gas，所以在 30 gwei 時費用是 630,000 gwei，也就是 0.00063 ETH。選擇 Ethereum 或 Base，從公開節點讀取目前的費用，或自行輸入，就能看到以 gwei、ETH 和美元計算的費用。</p>
+      <p class="lede">一筆以太坊交易的手續費，是所用的 gas 乘上以 gwei 計價的 gas 價格。一般的 ETH 轉帳需要 21,000 gas，因此在 30 gwei 時費用為 630,000 gwei（0.00063 ETH）。選擇 Ethereum 或 Base，從公開節點抓取即時費用或自行輸入，即可算出以 gwei、ETH 與 USD 計算的總費用。</p>
 
       <div class="row">
         <div>
@@ -186,7 +186,7 @@
           <input id="gas" inputmode="numeric" autocomplete="off" value="21000" />
         </div>
       </div>
-      <p id="status" class="out note" role="status">在您讀取目前費用或修改數字之前，欄位裡放的是範例數字。</p>
+      <p id="status" class="out note" role="status">在您讀取即時費用或自行輸入之前，頁面會先載入範例數字。</p>
       <p id="error" class="out bad" role="alert"></p>
       <div class="big" id="total" aria-live="polite"></div>
 
@@ -195,28 +195,28 @@
         <thead><tr><th scope="col">交易</th><th scope="col">Gas 用量</th><th scope="col">ETH 費用</th><th scope="col">美元費用</th></tr></thead>
         <tbody id="presets"></tbody>
       </table>
-      <p class="note">一般的 ETH 轉帳固定使用 21,000 gas。另外兩項是大略的整數：代幣轉帳通常使用約 45,000 到 65,000 gas，在去中心化交易所兌換則約 120,000 到 200,000 gas，視合約而定。您確認之前，錢包會顯示實際的預估值。</p>
+      <p class="note">一般的 ETH 轉帳固定需要 21,000 gas。另外兩列是大略的區間：代幣轉帳通常落在 45,000 到 65,000 gas 左右，DEX 兌換則約 120,000 到 200,000 gas，視合約而定。您在簽署之前，錢包會提供實際的預估值。</p>
 
       <h2>費用如何計算</h2>
-      <p>自倫敦升級 (EIP-1559) 以來，每個區塊都有一筆基本費用，由協定依前幾個區塊的填滿程度決定，而且會被銷毀。除此之外，您可以再提供優先費用，這筆錢會給區塊產出者。每單位 gas 您要付的價格是基本費用加上優先費用，而費用就是這個價格乘以交易實際使用的 gas。錢包在您送出前顯示的數字通常是上限：交易支付的是它所在區塊的基本費用，可能低於您設定的上限，差額不會收取。</p>
-      <p>本頁以精確的整數相乘：您輸入的 gwei 數值會換成整數的 wei，費用以 gwei、ETH 顯示，並依欄位中的 ETH 價格換算成美元。由於價格會變動，美元金額只是近似值；您可以改成任何想測試的價格。</p>
+      <p>自 EIP-1559（倫敦升級）以來，每個區塊都會依據近期區塊的填滿程度設定一筆基本費用，而協定會將這部分銷毀。您可以在此之上為區塊產出者加上一筆優先小費。每單位 gas 的成本是基本費用加上小費，再乘以交易所用的 gas。錢包在您簽署前通常會顯示最壞情況的上限；您實際支付的只有收錄您這筆交易的區塊的基本費用，因此上限中多出來的部分會留在您的餘額裡。</p>
+      <p>這裡的計算採用精確整數。您輸入的 gwei 會轉成整數 wei，頁面再依您在欄位裡填的 ETH 價格，將費用以 gwei、ETH 與近似的美元總額顯示。</p>
 
       <h2>目前費用的來源</h2>
-      <p>按下按鈕後，頁面會向公開節點 <a href="https://www.publicnode.com/">PublicNode</a> 查詢最新區塊的基本費用和它建議的優先費用，並向該網路的 Chainlink ETH/USD 價格饋送查詢價格（在同一個節點上以一般的合約呼叫讀取）。這是從您的瀏覽器發出的唯讀請求：不會送出錢包、地址或您輸入的任何內容，但節點看得到您的 IP 位址，與任何網站相同。如果節點在五秒內沒有回應，欄位會保留您的數字，您可以自行輸入。</p>
-      <p><strong>Base</strong> 是 Layer 2 網路，它的費用還有第二部分，本頁並未計入：把交易資料發布到 Ethereum 的成本。這筆成本會加在此處所示金額之外，通常比 Ethereum 的費用小得多。兩個網路的費用都可能隨區塊變動，所顯示的數字是估算，不是報價。</p>
+      <p>按下按鈕會向 <a href="https://www.publicnode.com/">PublicNode</a> 查詢最新區塊的基本費用、建議的優先小費，並在同一個節點上透過唯讀合約呼叫讀取 Chainlink 的 ETH/USD 價格來源。您的瀏覽器會直接送出請求，不會附上任何錢包或地址，不過 PublicNode 仍看得到您的 IP 位址，與任何網站一樣。如果 RPC 在五秒內沒有回應，計算器會維持您原本的數字，方便您自行輸入。</p>
+      <p><strong>Base</strong> 是 Layer 2 網路，因此實際交易還會向 Ethereum 支付一筆資料發布費，本工具並未計入這部分。這筆額外費用和主網費用相比通常微不足道，加上兩條鏈的費用都會逐個區塊變動，因此請把這些數字當成估算，而不是報價。</p>
 
       <h2>實際範例</h2>
-      <p>我在 2026 年 11 月 15 日用本頁自己的程式碼算出這些數字，假設價格為 30 gwei（基本費用 29 加上小費 1），ETH 為 $3,000。這些數字只是範例，並非今天的費用。</p>
+      <p>我在 2026 年 11 月 15 日用本頁算過以下範例，採用的示範價格是 30 gwei（基本費用 29 加上 1 gwei 小費），ETH 為 $3,000：</p>
       <ul>
-        <li><strong>ETH 轉帳，21,000 gas：</strong>630,000 gwei，也就是 0.00063 ETH，或 $1.89。</li>
-        <li><strong>代幣轉帳，65,000 gas：</strong>1,950,000 gwei，也就是 0.00195 ETH，或 $5.85。</li>
-        <li><strong>兌換，150,000 gas：</strong>4,500,000 gwei，也就是 0.0045 ETH，或 $13.50。</li>
-        <li><strong>同一筆 ETH 轉帳在 0.01 gwei 時</strong>，這是 Base 和其他 Layer 2 網路常見的價格：210 gwei，也就是 0.00000021 ETH，不到 $0.001。</li>
+        <li><strong>ETH 轉帳，21,000 gas：</strong>630,000 gwei，即 0.00063 ETH（$1.89）。</li>
+        <li><strong>代幣轉帳，65,000 gas：</strong>1,950,000 gwei，即 0.00195 ETH（$5.85）。</li>
+        <li><strong>兌換，150,000 gas：</strong>4,500,000 gwei，即 0.0045 ETH（$13.50）。</li>
+        <li><strong>同一筆 ETH 轉帳在 0.01 gwei 時</strong>（Base 與其他 Layer 2 鏈常見的價格）：210 gwei，即 0.00000021 ETH（低於 $0.001）。</li>
       </ul>
-      <p>若只想在 gwei 與 ETH 之間換算，請使用 <a href="/zh-hant/tools/eth-units/">wei、gwei 與 ETH 換算器</a>。</p>
+      <p>如果只需要在單位之間換算，請使用 <a href="/zh-hant/tools/eth-units/">wei、gwei 與 ETH 換算器</a>。</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> 會在您簽署前顯示費用：這是一款開源的 Ethereum 錢包，支援 Chrome、Android 和 Mac，約 3,200 行您讀得懂的 TypeScript。</p>
+        <p><strong>Plain Wallet</strong> 會在您簽署前顯示費用。這是一款開源的以太坊錢包，支援 Chrome、Android 與 Mac，約有 3,200 行容易閱讀的 TypeScript 程式碼。</p>
         <p><a href="/zh-hant/?utm_source=tool&amp;utm_campaign=gas-fee">認識 Plain Wallet</a></p>
       </div>
     </main>

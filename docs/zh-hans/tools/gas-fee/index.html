@@ -151,7 +151,7 @@
     </header>
     <main>
       <h1>以太坊 Gas 费计算器</h1>
-      <p class="lede">一笔交易的手续费等于它消耗的 Gas 乘以每单位 Gas 的价格，价格以 gwei 报价。一笔普通的 ETH 转账消耗 21,000 Gas，按 30 gwei 计算，手续费是 630,000 gwei，也就是 0.00063 ETH。选择 Ethereum 或 Base，从公共节点读取当前费用，或自己输入数值，即可看到以 gwei、ETH 和美元计的费用。</p>
+      <p class="lede">一笔以太坊交易的手续费等于消耗的 Gas 乘以按 gwei 计价的 Gas 价格。一笔普通的 ETH 转账消耗 21,000 Gas，按 30 gwei 计算，费用是 630,000 gwei（0.00063 ETH）。选择 Ethereum 或 Base，从公共节点拉取实时费用或输入您自己的数值，即可得到以 gwei、ETH 和 USD 计的总费用。</p>
 
       <div class="row">
         <div>
@@ -186,7 +186,7 @@
           <input id="gas" inputmode="numeric" autocomplete="off" value="21000" />
         </div>
       </div>
-      <p id="status" class="out note" role="status">在您读取当前费用或修改数值之前，输入框里是示例数字。</p>
+      <p id="status" class="out note" role="status">在您读取实时费用或输入自己的数值之前，页面加载的是示例数字。</p>
       <p id="error" class="out bad" role="alert"></p>
       <div class="big" id="total" aria-live="polite"></div>
 
@@ -195,28 +195,28 @@
         <thead><tr><th scope="col">交易</th><th scope="col">消耗的 Gas</th><th scope="col">ETH 手续费</th><th scope="col">美元手续费</th></tr></thead>
         <tbody id="presets"></tbody>
       </table>
-      <p class="note">一笔普通的 ETH 转账始终消耗 21,000 Gas。另外两项是粗略的整数：代币转账通常消耗约 45,000 到 65,000 Gas，在去中心化交易所进行的兑换通常消耗约 120,000 到 200,000 Gas，具体取决于合约。您确认之前，钱包会显示真实的估算值。</p>
+      <p class="note">一笔普通的 ETH 转账始终消耗 21,000 Gas。另外两行是大致范围：代币转账通常在 45,000 到 65,000 Gas 左右，DEX 兑换则大约在 120,000 到 200,000 Gas，具体取决于合约。签名之前，您的钱包会给出实际的估算值。</p>
 
       <h2>手续费是如何算出来的</h2>
-      <p>自伦敦升级（EIP-1559）以来，每个区块都有一个基础费用，它由协议根据前面区块的拥挤程度设定，并会被销毁。在此之上，您可以再给出一笔优先费用，它归区块生产者所有。每单位 Gas 您要付的价格是基础费用加优先费用，手续费则是这个价格乘以交易实际消耗的 Gas。钱包在您发送前显示的数字通常是一个上限：交易支付的是它所在区块的基础费用，这可能低于您设定的上限，差额不会被收取。</p>
-      <p>本页面用精确的整数相乘：您输入的 gwei 数值会转成整数个 wei，手续费以 gwei、ETH 显示，并按输入框中的 ETH 价格换算成美元。由于价格在变动，美元数字只是近似值；您可以把它改成任何想测试的价格。</p>
+      <p>自 EIP-1559（伦敦升级）起，每个区块都会根据近期区块的填充程度设定基础费用，协议会将这部分销毁。您可以在此之上为区块生产者加上一笔优先小费。您每单位 Gas 的成本是基础费用加小费，再乘以交易消耗的 Gas。签名之前，钱包通常会显示最坏情况下的上限；您只需支付打包该笔交易的区块实际的基础费用，因此上限中多出来的部分会留在您的余额里。</p>
+      <p>这里的计算采用精确整数。您输入的 gwei 会换算为整数 wei，页面再以 gwei、ETH 显示手续费，并按您在输入框中填入的 ETH 价格算出近似的美元总额。</p>
 
       <h2>当前费用从哪里来</h2>
-      <p>这个按钮会向公共节点 <a href="https://www.publicnode.com/">PublicNode</a> 请求最新区块的基础费用及其建议的优先费用，并向该网络的 Chainlink ETH/USD 价格源（在同一节点上通过普通的合约调用读取）请求价格。这是从您的浏览器发出的只读请求：不会发送钱包、地址或您输入的任何内容，但节点会像任何网站一样看到您的 IP 地址。如果节点在五秒内没有响应，输入框会保留您的数字，您可以自己输入。</p>
-      <p><strong>Base</strong> 是 Layer 2 网络，它的费用还有第二部分，本页面没有计入：把交易数据发布到 Ethereum 的成本。这部分会加在此处所示金额之上，通常比 Ethereum 的费用小得多。两个网络的费用都可能逐个区块变化，所示数字是估算值，不是报价。</p>
+      <p>点击按钮后会向 <a href="https://www.publicnode.com/">PublicNode</a> 查询最新区块的基础费用、建议的优先小费，并在同一节点上通过只读合约调用获取 Chainlink 的 ETH/USD 价格源。您的浏览器直接发出请求，不附带任何钱包或地址，不过 PublicNode 会像任何网站一样看到您的 IP 地址。如果 RPC 在五秒内没有响应，计算器会保留您当前的数字，方便您自行输入。</p>
+      <p><strong>Base</strong> 是 Layer 2 网络，因此真实交易还需向 Ethereum 支付一笔数据发布费，本工具未计入这部分。相比主网费用，这部分额外开销通常微乎其微，而且两条链的费用都会逐个区块变动，因此请将这些数字视为估算值而非报价。</p>
 
       <h2>算例</h2>
-      <p>下面这些算例，我都在 2026年11月15日 用本页面自己的代码跑过一遍，假设了一个虚构的价格 30 gwei（基础费用 29 加小费 1），ETH 价格为 $3,000。这些数字只是示例，不是今天的费用。</p>
+      <p>我在 2026 年 11 月 15 日用本页面算过下面这些算例，采用 30 gwei 的示例价格（29 基础费用加 1 gwei 小费）和 $3,000 的 ETH 价格：</p>
       <ul>
-        <li><strong>ETH 转账，21,000 Gas：</strong>630,000 gwei，也就是 0.00063 ETH，或 $1.89。</li>
-        <li><strong>代币转账，65,000 Gas：</strong>1,950,000 gwei，也就是 0.00195 ETH，或 $5.85。</li>
-        <li><strong>兑换，150,000 Gas：</strong>4,500,000 gwei，也就是 0.0045 ETH，或 $13.50。</li>
-        <li><strong>同样的 ETH 转账，按 0.01 gwei 计算</strong>，这是 Base 和其他 Layer 2 网络经常出现的价格：210 gwei，也就是 0.00000021 ETH，不到 $0.001。</li>
+        <li><strong>ETH 转账，21,000 Gas：</strong>630,000 gwei，即 0.00063 ETH（$1.89）。</li>
+        <li><strong>代币转账，65,000 Gas：</strong>1,950,000 gwei，即 0.00195 ETH（$5.85）。</li>
+        <li><strong>兑换，150,000 Gas：</strong>4,500,000 gwei，即 0.0045 ETH（$13.50）。</li>
+        <li><strong>同样的 ETH 转账，按 0.01 gwei 计算</strong>（Base 和其他 Layer 2 链上的常见价格）：210 gwei，即 0.00000021 ETH（不到 $0.001）。</li>
       </ul>
-      <p>如果只想在 gwei 和 ETH 之间换算，请使用 <a href="/zh-hans/tools/eth-units/">Wei、gwei 与 ETH 换算器</a>。</p>
+      <p>如果只需要在单位之间换算，请使用 <a href="/zh-hans/tools/eth-units/">wei、gwei 与 ETH 换算器</a>。</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> 会在您签名之前显示手续费：这是一款开源的以太坊钱包，支持 Chrome、Android 和 Mac，TypeScript 代码约 3,200 行，您可以自己读懂。</p>
+        <p><strong>Plain Wallet</strong> 会在您签名之前显示手续费。这是一款开源的以太坊钱包，支持 Chrome、Android 和 Mac，共有约 3,200 行易读的 TypeScript 代码。</p>
         <p><a href="/zh-hans/?utm_source=tool&amp;utm_campaign=gas-fee">了解 Plain Wallet</a></p>
       </div>
     </main>

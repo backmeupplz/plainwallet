@@ -151,7 +151,7 @@
     </header>
     <main>
       <h1>Calculadora de taxa de gas do Ethereum</h1>
-      <p class="lede">A taxa de uma transação é o gas que ela usa multiplicado pelo preço de cada unidade de gas, e esse preço é cotado em gwei. Uma transferência simples de ETH usa 21 000 gas, então a 30 gwei ela custa 630 000 gwei, ou seja, 0.00063 ETH. Escolha Ethereum ou Base, leia a taxa atual em um nó público ou digite a sua e veja o custo em gwei, em ETH e em dólares.</p>
+      <p class="lede">A taxa de uma transação no Ethereum é o gas usado multiplicado pelo preço do gas em gwei. Uma transferência simples de ETH usa 21 000 de gas, então a 30 gwei custa 630 000 gwei (0.00063 ETH). Escolha Ethereum ou Base, busque taxas em tempo real de um nó público ou digite as suas e veja o total em gwei, ETH e USD.</p>
 
       <div class="row">
         <div>
@@ -186,7 +186,7 @@
           <input id="gas" inputmode="numeric" autocomplete="off" value="21000" />
         </div>
       </div>
-      <p id="status" class="out note" role="status">Os campos trazem números de exemplo até você ler a taxa atual ou alterá-los.</p>
+      <p id="status" class="out note" role="status">Números de exemplo ficam carregados até você ler a taxa em tempo real ou digitar os seus.</p>
       <p id="error" class="out bad" role="alert"></p>
       <div class="big" id="total" aria-live="polite"></div>
 
@@ -195,28 +195,28 @@
         <thead><tr><th scope="col">Transação</th><th scope="col">Gas usado</th><th scope="col">Taxa em ETH</th><th scope="col">Taxa em USD</th></tr></thead>
         <tbody id="presets"></tbody>
       </table>
-      <p class="note">Uma transferência simples de ETH sempre usa 21 000 gas. As outras duas são valores aproximados e arredondados: uma transferência de token costuma usar entre cerca de 45 000 e 65 000 gas, e uma troca (swap) em uma exchange descentralizada, entre cerca de 120 000 e 200 000, conforme o contrato. Sua carteira mostra a estimativa real antes de você confirmar.</p>
+      <p class="note">Uma transferência simples de ETH sempre usa 21 000 de gas. As outras duas linhas são faixas aproximadas: uma transferência de token costuma ficar entre 45 000 e 65 000 de gas, e um swap em uma DEX consome cerca de 120 000 a 200 000, dependendo do contrato. Sua carteira mostra a estimativa real antes de você assinar.</p>
 
       <h2>Como a taxa é calculada</h2>
-      <p>Desde a atualização London (EIP-1559), todo bloco tem uma taxa base, definida pelo protocolo conforme o quanto os blocos anteriores estavam cheios, e ela é queimada. Além dela, você pode oferecer uma taxa de prioridade, que vai para o produtor do bloco. O que você paga por unidade de gas é a taxa base mais a taxa de prioridade, e a taxa final é esse preço vezes o gas que a transação realmente usa. O número que uma carteira mostra antes do envio costuma ser um máximo: a transação paga a taxa base do próprio bloco, que pode ser menor do que o limite definido por você, e a diferença não é cobrada.</p>
-      <p>Esta página multiplica números inteiros exatos: seus valores em gwei viram números inteiros de wei, e a taxa é mostrada em gwei, em ETH e, com o preço do ETH informado no campo, em dólares. O valor em dólares é aproximado porque o preço varia; edite-o para qualquer preço que você queira testar.</p>
+      <p>Desde o EIP-1559 (a atualização London), cada bloco define uma taxa base de acordo com o quanto os blocos recentes ficaram cheios, e o protocolo queima essa parte. Você pode adicionar uma gorjeta de prioridade para o produtor do bloco. O seu custo por unidade de gas é a taxa base mais a gorjeta, e o total é esse valor multiplicado pelo gas que a transação usa. Carteiras normalmente exibem um teto para o pior cenário antes de você assinar; você paga apenas a taxa base real do bloco que incluir sua transação, então o que sobrar do teto continua no seu saldo.</p>
+      <p>O cálculo aqui usa números inteiros exatos. Os valores em gwei que você digita viram wei inteiros, e a página formata a taxa em gwei, ETH e um total aproximado em dólares usando o preço do ETH que você colocar no campo.</p>
 
       <h2>De onde vem a taxa atual</h2>
-      <p>O botão pede a um nó público, o <a href="https://www.publicnode.com/">PublicNode</a>, a taxa base do último bloco e a taxa de prioridade sugerida por ele, e consulta o preço de ETH/USD no feed da Chainlink da rede (lido com uma chamada simples de contrato no mesmo nó). É uma requisição somente de leitura, feita pelo seu navegador: nenhuma carteira, nenhum endereço e nada do que você digitou é enviado, mas o nó vê o seu endereço IP, como qualquer site. Se o nó não responder em cinco segundos, os campos mantêm os seus números e você pode digitar os seus.</p>
-      <p>A <strong>Base</strong> é uma camada 2, e a taxa dela tem uma segunda parte que esta página deixa de fora: o custo de publicar os dados da transação no Ethereum, que se soma à taxa mostrada aqui e costuma ser pequeno perto da taxa do Ethereum. As taxas das duas redes podem mudar de um bloco para o outro, e o valor é uma estimativa, não uma cotação.</p>
+      <p>Clicar no botão consulta o <a href="https://www.publicnode.com/">PublicNode</a> para obter a taxa base do último bloco, uma gorjeta de prioridade sugerida e o feed de preço ETH/USD da Chainlink por meio de uma chamada de contrato somente leitura no mesmo nó. Seu navegador envia a requisição diretamente, sem nenhuma carteira ou endereço anexado, embora o PublicNode veja seu endereço IP como qualquer site. Se o RPC não responder em cinco segundos, a calculadora mantém os números atuais como estão para você digitar os seus.</p>
+      <p>A <strong>Base</strong> é uma rede de camada 2, então transações reais também pagam uma taxa de publicação de dados no Ethereum que esta ferramenta deixa de fora. Essa parte extra costuma ser minúscula perto das taxas da rede principal, e as taxas nas duas redes mudam bloco a bloco, então trate estes números como estimativas, não como cotações.</p>
 
       <h2>Exemplos calculados</h2>
-      <p>Executei estes exemplos no código desta mesma página em 15 de novembro de 2026, com um preço fictício de 30 gwei (taxa base de 29 mais gorjeta de 1) e o ETH a $3 000. Os valores são exemplos, não as taxas de hoje.</p>
+      <p>Rodei estes exemplos nesta página em 15 de novembro de 2026 usando um preço de exemplo de 30 gwei (29 de taxa base mais 1 gwei de gorjeta) e o ETH a $3 000:</p>
       <ul>
-        <li><strong>Transferência de ETH, 21 000 gas:</strong> 630 000 gwei, ou seja, 0.00063 ETH, ou $1.89.</li>
-        <li><strong>Transferência de token, 65 000 gas:</strong> 1 950 000 gwei, ou seja, 0.00195 ETH, ou $5.85.</li>
-        <li><strong>Troca (swap), 150 000 gas:</strong> 4 500 000 gwei, ou seja, 0.0045 ETH, ou $13.50.</li>
-        <li><strong>A mesma transferência de ETH a 0.01 gwei</strong>, um preço que a Base e outras redes de camada 2 costumam ter: 210 gwei, ou seja, 0.00000021 ETH, ou menos de $0.001.</li>
+        <li><strong>Transferência de ETH, 21 000 de gas:</strong> 630 000 gwei, ou 0.00063 ETH ($1.89).</li>
+        <li><strong>Transferência de token, 65 000 de gas:</strong> 1 950 000 gwei, ou 0.00195 ETH ($5.85).</li>
+        <li><strong>Swap, 150 000 de gas:</strong> 4 500 000 gwei, ou 0.0045 ETH ($13.50).</li>
+        <li><strong>A mesma transferência de ETH a 0.01 gwei</strong> (típico na Base e em outras redes de camada 2): 210 gwei, ou 0.00000021 ETH (menos de $0.001).</li>
       </ul>
-      <p>Para converter apenas entre gwei e ETH, use o <a href="/pt-br/tools/eth-units/">conversor de wei, gwei e ETH</a>.</p>
+      <p>Se você só precisa converter entre unidades, use o <a href="/pt-br/tools/eth-units/">conversor de wei, gwei e ETH</a>.</p>
 
       <div class="cta">
-        <p>A <strong>Plain Wallet</strong> mostra a taxa antes de você assinar: uma carteira Ethereum de código aberto para Chrome, Android e Mac, em cerca de 3.200 linhas de TypeScript que você pode ler.</p>
+        <p>A <strong>Plain Wallet</strong> mostra a taxa antes de você assinar. É uma carteira Ethereum de código aberto para Chrome, Android e Mac em cerca de 3.200 linhas de TypeScript fáceis de ler.</p>
         <p><a href="/pt-br/?utm_source=tool&amp;utm_campaign=gas-fee">Conheça a Plain Wallet</a></p>
       </div>
     </main>

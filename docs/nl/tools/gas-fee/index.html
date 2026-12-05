@@ -151,7 +151,7 @@
     </header>
     <main>
       <h1>Ethereum gaskosten berekenen</h1>
-      <p class="lede">De transactiekosten zijn het gas dat een transactie gebruikt maal de prijs per eenheid gas, en die prijs wordt in gwei genoemd. Een gewone ETH-overboeking gebruikt 21 000 gas, dus bij 30 gwei kost die 630 000 gwei, ofwel 0.00063 ETH. Kies Ethereum of Base, lees de actuele kosten van een openbare node of typ je eigen waarden, en zie wat het kost in gwei, ETH en dollars.</p>
+      <p class="lede">De kosten van een Ethereum-transactie zijn het gebruikte gas maal de gasprijs in gwei. Een gewone ETH-overboeking verbruikt 21 000 gas, dus tegen 30 gwei kost die 630 000 gwei (0.00063 ETH). Kies Ethereum of Base, haal de actuele kosten op bij een openbare node of vul ze zelf in, en bekijk het totaal in gwei, ETH en USD.</p>
 
       <div class="row">
         <div>
@@ -186,7 +186,7 @@
           <input id="gas" inputmode="numeric" autocomplete="off" value="21000" />
         </div>
       </div>
-      <p id="status" class="out note" role="status">De velden bevatten voorbeeldwaarden totdat je de actuele kosten uitleest of ze aanpast.</p>
+      <p id="status" class="out note" role="status">Er staan voorbeeldwaarden klaar totdat je de actuele kosten uitleest of je eigen getallen invult.</p>
       <p id="error" class="out bad" role="alert"></p>
       <div class="big" id="total" aria-live="polite"></div>
 
@@ -195,28 +195,28 @@
         <thead><tr><th scope="col">Transactie</th><th scope="col">Gebruikt gas</th><th scope="col">Kosten in ETH</th><th scope="col">Kosten in USD</th></tr></thead>
         <tbody id="presets"></tbody>
       </table>
-      <p class="note">Een gewone ETH-overboeking gebruikt altijd 21 000 gas. De andere twee zijn grove, afgeronde waarden: een tokenoverdracht gebruikt doorgaans zo'n 45 000 tot 65 000 gas en een swap op een gedecentraliseerde beurs zo'n 120 000 tot 200 000, afhankelijk van het contract. Je wallet toont de werkelijke schatting voordat je bevestigt.</p>
+      <p class="note">Een gewone ETH-overboeking verbruikt altijd 21 000 gas. De andere twee rijen zijn ruwe bandbreedtes: een tokenoverdracht zit meestal rond de 45 000 tot 65 000 gas, en een DEX-swap rond de 120 000 tot 200 000, afhankelijk van het contract. Je wallet geeft je de werkelijke schatting voordat je ondertekent.</p>
 
       <h2>Hoe de kosten worden berekend</h2>
-      <p>Sinds de London-upgrade (EIP-1559) heeft elk blok een basisvergoeding, die het protocol vaststelt aan de hand van hoe vol de vorige blokken waren, en die wordt verbrand. Daar bovenop kun je een prioriteitsvergoeding bieden, die naar de blokproducent gaat. Wat je per eenheid gas betaalt is de basisvergoeding plus de prioriteitsvergoeding, en de kosten zijn die prijs maal het gas dat de transactie daadwerkelijk gebruikt. Het bedrag dat een wallet toont voordat je verstuurt is meestal een maximum: een transactie betaalt de basisvergoeding van het eigen blok, en die kan lager zijn dan het plafond dat je instelde. Het verschil wordt niet in rekening gebracht.</p>
-      <p>Deze pagina rekent met exacte gehele getallen: je gwei-waarden worden hele aantallen wei, en de kosten worden getoond in gwei, ETH en, met de ETH-prijs uit het vak, in dollars. Het dollarbedrag is bij benadering, omdat de prijs beweegt; pas die gerust aan naar elke prijs die je wilt uitproberen.</p>
+      <p>Sinds EIP-1559 (de London-upgrade) stelt elk blok een basisvergoeding vast op basis van hoe vol recente blokken zaten, en het protocol verbrandt dat deel. Daar bovenop kun je een prioriteitsfooi toevoegen voor de blokproducent. Je kosten per eenheid gas zijn de basisvergoeding plus de fooi, en het totaal is dat bedrag vermenigvuldigd met het gas dat de transactie gebruikt. Wallets tonen meestal een bovengrens voor het slechtste geval voordat je ondertekent; je betaalt alleen de daadwerkelijke basisvergoeding van het blok waarin je transactie komt, dus wat overblijft van dat plafond blijft op je saldo staan.</p>
+      <p>De berekening hier werkt met exacte gehele getallen. Je invoer in gwei wordt omgerekend naar hele wei, en de pagina toont de kosten in gwei, ETH en een geschat dollarbedrag op basis van de ETH-prijs die je in het veld invult.</p>
 
       <h2>Waar de actuele kosten vandaan komen</h2>
-      <p>De knop vraagt een openbare node, <a href="https://www.publicnode.com/">PublicNode</a>, om de basisvergoeding van het laatste blok en de voorgestelde prioriteitsvergoeding, en vraagt voor de prijs de ETH/USD-prijsfeed van Chainlink van het netwerk (uitgelezen met een gewone contractaanroep op dezelfde node). Dat is een alleen-lezen verzoek vanuit je browser: er wordt geen wallet, geen adres en niets wat je hebt getypt verstuurd, maar de node ziet wel je IP-adres, net als elke website. Antwoordt de node niet binnen vijf seconden, dan houden de velden je eigen waarden en kun je zelf iets invullen.</p>
-      <p><strong>Base</strong> is een layer 2 en de kosten daar hebben een tweede onderdeel dat deze pagina weglaat: de kosten om de gegevens van de transactie op Ethereum te plaatsen. Die komen bovenop het hier getoonde bedrag en zijn meestal klein naast de kosten op Ethereum. Op beide netwerken kunnen de kosten van het ene blok op het andere veranderen, en het bedrag is een schatting, geen offerte.</p>
+      <p>Met een klik op de knop vraagt de pagina bij <a href="https://www.publicnode.com/">PublicNode</a> de basisvergoeding van het nieuwste blok, een voorgestelde prioriteitsfooi en via een alleen-lezen contractaanroep op dezelfde node ook de ETH/USD-prijsfeed van Chainlink op. Je browser stuurt het verzoek rechtstreeks, zonder wallet of adres eraan gekoppeld, al ziet PublicNode wel je IP-adres net als elke andere website. Antwoordt de RPC niet binnen vijf seconden, dan laat de calculator je getallen staan zodat je ze zelf kunt invullen.</p>
+      <p><strong>Base</strong> is een layer 2-netwerk, dus bij echte transacties betaal je ook een vergoeding voor het plaatsen van gegevens op Ethereum, en die laat deze tool weg. Dat extra deel valt meestal in het niet bij de kosten op het mainnet, en op beide netwerken bewegen de kosten per blok, dus zie deze cijfers als schattingen en niet als vaste prijsopgaven.</p>
 
       <h2>Rekenvoorbeelden</h2>
-      <p>Ik heb deze door de eigen code van deze pagina laten rekenen op 15 november 2026, met een verzonnen prijs van 30 gwei (basisvergoeding 29 plus een fooi van 1) en ETH op $3 000. De bedragen zijn voorbeelden, niet de kosten van vandaag.</p>
+      <p>Ik heb deze voorbeelden op 15 november 2026 met deze pagina doorgerekend bij een voorbeeldprijs van 30 gwei (29 basisvergoeding plus 1 gwei fooi) en ETH op $3 000:</p>
       <ul>
-        <li><strong>ETH-overboeking, 21 000 gas:</strong> 630 000 gwei, ofwel 0.00063 ETH, of $1.89.</li>
-        <li><strong>Tokenoverdracht, 65 000 gas:</strong> 1 950 000 gwei, ofwel 0.00195 ETH, of $5.85.</li>
-        <li><strong>Swap, 150 000 gas:</strong> 4 500 000 gwei, ofwel 0.0045 ETH, of $13.50.</li>
-        <li><strong>Dezelfde ETH-overboeking tegen 0.01 gwei</strong>, een prijs die Base en andere layer 2-netwerken vaak hebben: 210 gwei, ofwel 0.00000021 ETH, of minder dan $0.001.</li>
+        <li><strong>ETH-overboeking, 21 000 gas:</strong> 630 000 gwei, ofwel 0.00063 ETH ($1.89).</li>
+        <li><strong>Tokenoverdracht, 65 000 gas:</strong> 1 950 000 gwei, ofwel 0.00195 ETH ($5.85).</li>
+        <li><strong>Swap, 150 000 gas:</strong> 4 500 000 gwei, ofwel 0.0045 ETH ($13.50).</li>
+        <li><strong>Dezelfde ETH-overboeking tegen 0.01 gwei</strong> (gebruikelijk op Base en andere layer 2-netwerken): 210 gwei, ofwel 0.00000021 ETH (minder dan $0.001).</li>
       </ul>
-      <p>Om alleen tussen gwei en ETH om te rekenen, gebruik je de <a href="/nl/tools/eth-units/">omrekenaar voor wei, gwei en ETH</a>.</p>
+      <p>Als je alleen tussen eenheden wilt omrekenen, gebruik je de <a href="/nl/tools/eth-units/">omrekentool voor wei, gwei en ETH</a>.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> toont de kosten voordat je ondertekent: een opensource Ethereum-wallet voor Chrome, Android en Mac in zo'n 3 200 regels TypeScript die je zelf kunt lezen.</p>
+        <p><strong>Plain Wallet</strong> toont de kosten voordat je ondertekent. Het is een open-source Ethereum-wallet voor Chrome, Android en Mac in zo'n 3.200 regels leesbaar TypeScript.</p>
         <p><a href="/nl/?utm_source=tool&amp;utm_campaign=gas-fee">Bekijk Plain Wallet</a></p>
       </div>
     </main>

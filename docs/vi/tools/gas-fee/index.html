@@ -151,7 +151,7 @@
     </header>
     <main>
       <h1>Công cụ tính phí gas Ethereum</h1>
-      <p class="lede">Phí giao dịch bằng lượng gas giao dịch dùng nhân với giá của mỗi đơn vị gas, và giá được niêm yết theo gwei. Một giao dịch chuyển ETH thông thường dùng 21 000 gas, nên ở mức 30 gwei phí là 630 000 gwei, tức 0.00063 ETH. Hãy chọn Ethereum hoặc Base, đọc mức phí hiện tại từ một node công khai hoặc tự nhập, rồi xem chi phí theo gwei, ETH và đô la.</p>
+      <p class="lede">Phí giao dịch Ethereum bằng lượng gas đã dùng nhân với giá gas tính theo gwei. Một giao dịch chuyển ETH thông thường tốn 21 000 gas, nên ở mức 30 gwei phí là 630 000 gwei (0.00063 ETH). Chọn Ethereum hoặc Base, lấy mức phí trực tiếp từ một node công khai hoặc tự nhập, rồi xem tổng phí theo gwei, ETH và USD.</p>
 
       <div class="row">
         <div>
@@ -186,7 +186,7 @@
           <input id="gas" inputmode="numeric" autocomplete="off" value="21000" />
         </div>
       </div>
-      <p id="status" class="out note" role="status">Các ô chứa số ví dụ cho đến khi bạn đọc mức phí hiện tại hoặc thay đổi chúng.</p>
+      <p id="status" class="out note" role="status">Các số ví dụ được tải sẵn cho đến khi bạn đọc mức phí trực tiếp hoặc tự nhập số của mình.</p>
       <p id="error" class="out bad" role="alert"></p>
       <div class="big" id="total" aria-live="polite"></div>
 
@@ -195,28 +195,28 @@
         <thead><tr><th scope="col">Giao dịch</th><th scope="col">Gas đã dùng</th><th scope="col">Phí theo ETH</th><th scope="col">Phí theo USD</th></tr></thead>
         <tbody id="presets"></tbody>
       </table>
-      <p class="note">Một giao dịch chuyển ETH thông thường luôn dùng 21 000 gas. Hai loại còn lại chỉ là số làm tròn ước chừng: chuyển token thường dùng khoảng 45 000 đến 65 000 gas, còn hoán đổi trên một sàn giao dịch phi tập trung dùng khoảng 120 000 đến 200 000 gas, tùy hợp đồng. Ví của bạn hiển thị ước tính thực tế trước khi bạn xác nhận.</p>
+      <p class="note">Một giao dịch chuyển ETH thông thường luôn tốn 21 000 gas. Hai dòng còn lại là khoảng ước chừng: chuyển token thường rơi vào khoảng 45 000 đến 65 000 gas, còn hoán đổi trên DEX tốn khoảng 120 000 đến 200 000 gas tùy hợp đồng. Ví của bạn sẽ đưa ra ước tính thực tế trước khi bạn ký.</p>
 
       <h2>Cách tính phí</h2>
-      <p>Từ bản nâng cấp London (EIP-1559), mỗi khối đều có một phí cơ bản, do giao thức đặt ra dựa trên mức độ đầy của các khối trước, và khoản phí này bị đốt. Bên trên đó bạn có thể đưa thêm một phí ưu tiên, khoản này thuộc về bên tạo khối. Số bạn trả cho mỗi đơn vị gas là phí cơ bản cộng phí ưu tiên, và phí là mức giá đó nhân với lượng gas mà giao dịch thực sự dùng. Con số ví hiển thị trước khi bạn gửi thường là mức tối đa: giao dịch trả phí cơ bản của chính khối chứa nó, có thể thấp hơn mức trần bạn đặt, và phần chênh lệch không bị tính.</p>
-      <p>Trang này nhân các số nguyên chính xác: giá trị gwei của bạn được đổi thành số nguyên wei, và phí được hiển thị theo gwei, ETH và, dựa trên giá ETH trong ô, theo đô la. Số đô la chỉ là ước chừng vì giá luôn biến động; hãy sửa giá thành bất kỳ mức nào bạn muốn thử.</p>
+      <p>Từ EIP-1559 (bản nâng cấp London), mỗi khối đặt ra một mức phí cơ bản dựa trên mức độ đầy của các khối gần nhất, và giao thức sẽ đốt phần đó. Bạn có thể cộng thêm một khoản tiền boa ưu tiên cho bên tạo khối. Chi phí trên mỗi đơn vị gas là phí cơ bản cộng tiền boa, rồi nhân với lượng gas mà giao dịch dùng. Ví thường hiển thị mức trần cho trường hợp xấu nhất trước khi bạn ký; bạn chỉ trả phí cơ bản thực tế của khối chứa giao dịch của mình, nên phần trần còn dư vẫn ở lại trong số dư của bạn.</p>
+      <p>Phép tính ở đây dùng số nguyên chính xác. Các giá trị gwei bạn nhập được đổi thành số nguyên wei, và trang hiển thị phí theo gwei, ETH cùng tổng số đô la ước chừng theo mức giá ETH mà bạn nhập vào ô.</p>
 
       <h2>Mức phí hiện tại lấy từ đâu</h2>
-      <p>Nút này hỏi một node công khai, <a href="https://www.publicnode.com/">PublicNode</a>, về phí cơ bản của khối mới nhất và mức phí ưu tiên mà node đề xuất, đồng thời hỏi nguồn giá ETH/USD của Chainlink trên mạng đó (đọc bằng một lệnh gọi hợp đồng thông thường trên cùng node) để lấy giá. Đây là một yêu cầu chỉ đọc từ trình duyệt của bạn: không có ví, không có địa chỉ và không có gì bạn đã nhập được gửi đi, nhưng node có thấy địa chỉ IP của bạn, như mọi trang web khác. Nếu node không trả lời trong vòng năm giây, các ô giữ nguyên số của bạn và bạn có thể tự nhập.</p>
-      <p><strong>Base</strong> là một layer 2, và phí của nó có phần thứ hai mà trang này bỏ qua: chi phí đăng dữ liệu của giao dịch lên Ethereum, được cộng vào phí bên trên số hiển thị ở đây và thường nhỏ so với phí của Ethereum. Phí trên cả hai mạng có thể thay đổi từ khối này sang khối khác, và con số này là ước tính, không phải báo giá.</p>
+      <p>Nhấp vào nút này sẽ truy vấn <a href="https://www.publicnode.com/">PublicNode</a> để lấy phí cơ bản của khối mới nhất, mức tiền boa ưu tiên đề xuất và nguồn giá ETH/USD của Chainlink qua một lệnh gọi hợp đồng chỉ đọc trên cùng node đó. Trình duyệt của bạn gửi yêu cầu trực tiếp mà không đính kèm ví hay địa chỉ nào, dù PublicNode vẫn thấy địa chỉ IP của bạn giống như mọi trang web khác. Nếu RPC không phản hồi trong năm giây, công cụ tính sẽ giữ nguyên các số của bạn để bạn tự nhập.</p>
+      <p><strong>Base</strong> là một mạng layer 2, nên giao dịch thực tế còn trả thêm một khoản phí đăng dữ liệu lên Ethereum mà công cụ này không tính đến. Phần cộng thêm đó thường rất nhỏ so với phí trên mainnet, và phí trên cả hai chuỗi thay đổi theo từng khối, nên hãy xem những con số này là ước tính chứ không phải báo giá.</p>
 
       <h2>Ví dụ minh họa</h2>
-      <p>Tôi đã chạy các ví dụ này qua chính mã của trang này vào ngày 15 tháng 11 năm 2026 với mức giá giả định là 30 gwei (phí cơ bản 29 cộng tiền boa 1) và ETH ở mức $3 000. Các số liệu chỉ là ví dụ, không phải phí của hôm nay.</p>
+      <p>Tôi đã tính thử các ví dụ này ngay trên trang vào ngày 15 tháng 11 năm 2026 với mức giá mẫu 30 gwei (29 gwei phí cơ bản cộng 1 gwei tiền boa) và ETH ở mức $3 000:</p>
       <ul>
-        <li><strong>Chuyển ETH, 21 000 gas:</strong> 630 000 gwei, tức 0.00063 ETH, hay $1.89.</li>
-        <li><strong>Chuyển token, 65 000 gas:</strong> 1 950 000 gwei, tức 0.00195 ETH, hay $5.85.</li>
-        <li><strong>Hoán đổi, 150 000 gas:</strong> 4 500 000 gwei, tức 0.0045 ETH, hay $13.50.</li>
-        <li><strong>Cũng giao dịch chuyển ETH đó ở mức 0.01 gwei</strong>, mức giá mà Base và các mạng layer 2 khác thường có: 210 gwei, tức 0.00000021 ETH, hay chưa đến $0.001.</li>
+        <li><strong>Chuyển ETH, 21 000 gas:</strong> 630 000 gwei, hay 0.00063 ETH ($1.89).</li>
+        <li><strong>Chuyển token, 65 000 gas:</strong> 1 950 000 gwei, hay 0.00195 ETH ($5.85).</li>
+        <li><strong>Hoán đổi, 150 000 gas:</strong> 4 500 000 gwei, hay 0.0045 ETH ($13.50).</li>
+        <li><strong>Cũng giao dịch chuyển ETH đó ở mức 0.01 gwei</strong> (thường thấy trên Base và các chuỗi layer 2 khác): 210 gwei, hay 0.00000021 ETH (dưới $0.001).</li>
       </ul>
-      <p>Để đổi qua lại giữa gwei và ETH riêng lẻ, hãy dùng <a href="/vi/tools/eth-units/">công cụ đổi wei, gwei và ETH</a>.</p>
+      <p>Nếu bạn chỉ cần đổi giữa các đơn vị, hãy dùng <a href="/vi/tools/eth-units/">công cụ đổi wei, gwei và ETH</a>.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> hiển thị phí trước khi bạn ký: một ví Ethereum mã nguồn mở cho Chrome, Android và Mac với khoảng 3 200 dòng TypeScript mà bạn có thể đọc được.</p>
+        <p><strong>Plain Wallet</strong> hiển thị phí trước khi bạn ký. Đây là một ví Ethereum mã nguồn mở cho Chrome, Android và Mac, gồm khoảng 3 200 dòng TypeScript dễ đọc.</p>
         <p><a href="/vi/?utm_source=tool&amp;utm_campaign=gas-fee">Xem Plain Wallet</a></p>
       </div>
     </main>

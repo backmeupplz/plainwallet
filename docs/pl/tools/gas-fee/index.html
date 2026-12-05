@@ -151,7 +151,7 @@
     </header>
     <main>
       <h1>Kalkulator opłat za gaz w Ethereum</h1>
-      <p class="lede">Opłata za transakcję to zużyty gaz razy cena jednej jednostki gazu, a cenę podaje się w gwei. Zwykły przelew ETH zużywa 21 000 gazu, więc przy cenie 30 gwei kosztuje 630 000 gwei, czyli 0.00063 ETH. Wybierz Ethereum albo Base, odczytaj aktualną opłatę z publicznego węzła lub wpisz własną i zobacz koszt w gwei, ETH i dolarach.</p>
+      <p class="lede">Opłata za transakcję w Ethereum to zużyty gaz pomnożony przez cenę gazu w gwei. Zwykły przelew ETH zużywa 21 000 gazu, więc przy 30 gwei kosztuje 630 000 gwei (0.00063 ETH). Wybierz Ethereum albo Base, pobierz bieżące opłaty z publicznego węzła lub wpisz własne i sprawdź sumę w gwei, ETH oraz USD.</p>
 
       <div class="row">
         <div>
@@ -186,7 +186,7 @@
           <input id="gas" inputmode="numeric" autocomplete="off" value="21000" />
         </div>
       </div>
-      <p id="status" class="out note" role="status">Pola zawierają przykładowe liczby, dopóki nie odczytasz aktualnej opłaty lub ich nie zmienisz.</p>
+      <p id="status" class="out note" role="status">Dopóki nie odczytasz bieżącej opłaty albo nie wpiszesz własnych wartości, w polach wstawione są przykładowe liczby.</p>
       <p id="error" class="out bad" role="alert"></p>
       <div class="big" id="total" aria-live="polite"></div>
 
@@ -195,28 +195,28 @@
         <thead><tr><th scope="col">Transakcja</th><th scope="col">Zużyty gaz</th><th scope="col">Opłata w ETH</th><th scope="col">Opłata w USD</th></tr></thead>
         <tbody id="presets"></tbody>
       </table>
-      <p class="note">Zwykły przelew ETH zawsze zużywa 21 000 gazu. Pozostałe dwie wartości są przybliżone i zaokrąglone: przelew tokena zużywa zwykle od około 45 000 do 65 000 gazu, a wymiana na zdecentralizowanej giełdzie od około 120 000 do 200 000, zależnie od kontraktu. Rzeczywisty szacunek pokaże Ci portfel, zanim potwierdzisz transakcję.</p>
+      <p class="note">Zwykły przelew ETH zawsze zużywa 21 000 gazu. Pozostałe dwa wiersze to przybliżone przedziały: przelew tokena mieści się zwykle w granicach 45 000–65 000 gazu, a wymiana na DEX wymaga około 120 000–200 000, zależnie od kontraktu. Faktyczne oszacowanie poda Ci portfel, zanim podpiszesz transakcję.</p>
 
       <h2>Jak liczona jest opłata</h2>
-      <p>Od aktualizacji London (EIP-1559) każdy blok ma opłatę bazową, którą protokół ustala na podstawie tego, jak pełne były poprzednie bloki, i która jest spalana. Oprócz niej możesz zaoferować opłatę priorytetową, która trafia do producenta bloku. To, co płacisz za jednostkę gazu, to opłata bazowa plus opłata priorytetowa, a opłata za transakcję to ta cena razy gaz, który transakcja faktycznie zużyje. Liczba, którą portfel pokazuje przed wysłaniem, jest zwykle maksimum: transakcja płaci opłatę bazową własnego bloku, która może być niższa od ustawionego limitu, a różnica nie jest pobierana.</p>
-      <p>Ta strona mnoży dokładne liczby całkowite: wpisane wartości w gwei zamienia na całkowite liczby wei, a opłatę pokazuje w gwei, w ETH oraz, według ceny ETH z pola, w dolarach. Kwota w dolarach jest przybliżona, bo cena się zmienia; możesz ją zmienić na dowolną cenę, którą chcesz sprawdzić.</p>
+      <p>Od czasu EIP-1559 (aktualizacji London) każdy blok ustala opłatę bazową na podstawie tego, jak pełne były ostatnie bloki, a protokół tę część spala. Dodatkowo możesz dorzucić napiwek priorytetowy dla producenta bloku. Koszt jednostki gazu to opłata bazowa plus napiwek, a cała opłata to ta suma pomnożona przez gaz zużyty przez transakcję. Portfele zazwyczaj pokazują przed podpisaniem limit dla najgorszego wariantu; płacisz jednak tylko faktyczną opłatę bazową bloku, do którego trafi transakcja, więc niewykorzystana część limitu zostaje na Twoim saldzie.</p>
+      <p>Obliczenia korzystają z dokładnych liczb całkowitych. Wpisane wartości w gwei są przeliczane na całkowite wei, a strona wyświetla opłatę w gwei, ETH oraz przybliżoną sumę w dolarach według ceny ETH podanej w polu.</p>
 
       <h2>Skąd pochodzi aktualna opłata</h2>
-      <p>Przycisk odpytuje publiczny węzeł, <a href="https://www.publicnode.com/">PublicNode</a>, o opłatę bazową ostatniego bloku i sugerowaną opłatę priorytetową, a o cenę ETH – kanał cen ETH/USD sieci Chainlink (odczytywany zwykłym wywołaniem kontraktu na tym samym węźle). To żądanie tylko do odczytu, wysyłane z Twojej przeglądarki: nie są wysyłane ani portfel, ani adres, ani nic z tego, co wpisano, ale węzeł widzi Twój adres IP, tak jak każda strona internetowa. Jeśli węzeł nie odpowie w ciągu pięciu sekund, pola zachowają Twoje liczby i możesz wpisać własne.</p>
-      <p><strong>Base</strong> to sieć warstwy 2, a jej opłata ma drugą część, której ta strona nie uwzględnia: koszt opublikowania danych transakcji w Ethereum, który jest doliczany do pokazanej tu kwoty i zwykle jest niewielki w porównaniu z opłatą w Ethereum. Opłaty w obu sieciach mogą zmieniać się z bloku na blok, a podana kwota jest oszacowaniem, a nie ofertą.</p>
+      <p>Kliknięcie przycisku odpytuje <a href="https://www.publicnode.com/">PublicNode</a> o opłatę bazową ostatniego bloku, sugerowany napiwek priorytetowy oraz dane cenowe ETH/USD z Chainlink przez wywołanie kontraktu tylko do odczytu na tym samym węźle. Twoja przeglądarka wysyła żądanie bezpośrednio, bez podłączonego portfela czy adresu, choć PublicNode widzi Twój adres IP tak jak każda inna strona. Jeśli RPC nie odpowie w ciągu pięciu sekund, kalkulator nie zmieni Twoich liczb, więc możesz wpisać własne.</p>
+      <p><strong>Base</strong> to sieć warstwy 2, więc rzeczywiste transakcje wiążą się też z opłatą za publikację danych w Ethereum, którą to narzędzie pomija. Ta dodatkowa część jest zazwyczaj znikoma w porównaniu z opłatami w sieci głównej, a w obu sieciach opłaty zmieniają się z bloku na blok, więc traktuj te liczby jako szacunki, a nie wiążące wyceny.</p>
 
       <h2>Przykłady obliczeń</h2>
-      <p>Obliczono je kodem tej strony 15 listopada 2026 r. przy wymyślonej cenie 30 gwei (opłata bazowa 29 plus napiwek 1) i cenie ETH równej $3 000. To przykłady, a nie dzisiejsze opłaty.</p>
+      <p>Przeliczyłem te przykłady na tej stronie 15 listopada 2026 roku, przy przykładowej cenie 30 gwei (29 opłaty bazowej plus 1 gwei napiwku) i kursie ETH $3000:</p>
       <ul>
-        <li><strong>Przelew ETH, 21 000 gazu:</strong> 630 000 gwei, czyli 0.00063 ETH, albo $1.89.</li>
-        <li><strong>Przelew tokena, 65 000 gazu:</strong> 1 950 000 gwei, czyli 0.00195 ETH, albo $5.85.</li>
-        <li><strong>Wymiana, 150 000 gazu:</strong> 4 500 000 gwei, czyli 0.0045 ETH, albo $13.50.</li>
-        <li><strong>Ten sam przelew ETH przy 0.01 gwei</strong>, czyli cenie, jaką często mają Base i inne sieci warstwy 2: 210 gwei, czyli 0.00000021 ETH, albo mniej niż $0.001.</li>
+        <li><strong>Przelew ETH, 21 000 gazu:</strong> 630 000 gwei, czyli 0.00063 ETH ($1.89).</li>
+        <li><strong>Przelew tokena, 65 000 gazu:</strong> 1 950 000 gwei, czyli 0.00195 ETH ($5.85).</li>
+        <li><strong>Wymiana, 150 000 gazu:</strong> 4 500 000 gwei, czyli 0.0045 ETH ($13.50).</li>
+        <li><strong>Ten sam przelew ETH przy 0.01 gwei</strong> (typowo w Base i innych sieciach warstwy 2): 210 gwei, czyli 0.00000021 ETH (poniżej $0.001).</li>
       </ul>
-      <p>Aby przeliczać samo gwei na ETH i odwrotnie, skorzystaj z <a href="/pl/tools/eth-units/">konwertera wei, gwei i ETH</a>.</p>
+      <p>Jeśli potrzebujesz tylko przeliczyć jednostki, skorzystaj z <a href="/pl/tools/eth-units/">konwertera wei, gwei i ETH</a>.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> pokazuje opłatę przed podpisaniem: to portfel Ethereum o otwartym kodzie na Chrome, Androida i Maca, zapisany w około 3 200 liniach TypeScriptu, które możesz przeczytać.</p>
+        <p><strong>Plain Wallet</strong> pokazuje opłatę przed podpisaniem. To portfel Ethereum o otwartym kodzie dla Chrome, Androida i Maca, napisany w około 3200 liniach czytelnego TypeScriptu.</p>
         <p><a href="/pl/?utm_source=tool&amp;utm_campaign=gas-fee">Poznaj Plain Wallet</a></p>
       </div>
     </main>

@@ -151,7 +151,7 @@
     </header>
     <main>
       <h1>Ethereum gas ücreti hesaplayıcı</h1>
-      <p class="lede">İşlem ücreti, işlemin harcadığı gas ile her gas biriminin fiyatının çarpımıdır; fiyat gwei cinsinden belirtilir. Düz bir ETH transferi 21 000 gas harcar, yani 30 gwei fiyatla 630 000 gwei tutar; bu da 0.00063 ETH eder. Ethereum'u ya da Base'i seçin, güncel ücreti herkese açık bir düğümden okuyun veya kendiniz yazın; maliyeti gwei, ETH ve dolar olarak görün.</p>
+      <p class="lede">Bir Ethereum işlem ücreti, harcanan gas miktarının gwei cinsinden gas fiyatıyla çarpımıdır. Basit bir ETH transferi 21 000 gas harcar, yani 30 gwei fiyatla 630 000 gwei (0.00063 ETH) tutar. Ethereum veya Base'i seçin, herkese açık bir düğümden güncel ücretleri çekin ya da kendiniz girin; toplamı gwei, ETH ve USD olarak görün.</p>
 
       <div class="row">
         <div>
@@ -186,7 +186,7 @@
           <input id="gas" inputmode="numeric" autocomplete="off" value="21000" />
         </div>
       </div>
-      <p id="status" class="out note" role="status">Güncel ücreti okuyana ya da alanları değiştirene kadar alanlarda örnek sayılar bulunur.</p>
+      <p id="status" class="out note" role="status">Güncel ücreti okuyana ya da kendi sayılarınızı yazana kadar örnek sayılar yüklü kalır.</p>
       <p id="error" class="out bad" role="alert"></p>
       <div class="big" id="total" aria-live="polite"></div>
 
@@ -195,28 +195,28 @@
         <thead><tr><th scope="col">İşlem</th><th scope="col">Harcanan gas</th><th scope="col">ETH cinsinden ücret</th><th scope="col">USD cinsinden ücret</th></tr></thead>
         <tbody id="presets"></tbody>
       </table>
-      <p class="note">Düz bir ETH transferi her zaman 21 000 gas harcar. Diğer ikisi yaklaşık, yuvarlak rakamlardır: bir token transferi çoğunlukla yaklaşık 45 000 ile 65 000 arasında gas harcar, merkeziyetsiz borsada yapılan bir takas ise sözleşmeye bağlı olarak yaklaşık 120 000 ile 200 000 arasında. Cüzdanınız, onaylamadan önce gerçek tahmini gösterir.</p>
+      <p class="note">Basit bir ETH transferi her zaman 21 000 gas harcar. Diğer iki satır yaklaşık aralıklardır: bir token transferi genellikle 45 000 ile 65 000 gas arasında tutar, bir DEX takası ise sözleşmeye bağlı olarak yaklaşık 120 000 ile 200 000 gas harcar. Cüzdanınız imzalamadan önce gerçek tahmini gösterir.</p>
 
       <h2>Ücret nasıl hesaplanır</h2>
-      <p>London güncellemesinden (EIP-1559) beri her bloğun, önceki blokların ne kadar dolu olduğuna göre protokolün belirlediği bir temel ücreti vardır ve bu ücret yakılır. Bunun üstüne, blok üreticisine giden bir öncelik ücreti teklif edebilirsiniz. Gas birimi başına ödediğiniz tutar temel ücret artı öncelik ücretidir; ücret ise bu fiyatın işlemin gerçekten harcadığı gas ile çarpımıdır. Cüzdanın göndermeden önce gösterdiği sayı genellikle bir üst sınırdır: işlem kendi bloğunun temel ücretini öder, bu da belirlediğiniz sınırdan düşük olabilir ve aradaki fark tahsil edilmez.</p>
-      <p>Bu sayfa tam sayılarla çarpma yapar: gwei değerleriniz tam sayı wei değerlerine dönüşür, ücret ise gwei, ETH ve kutudaki ETH fiyatı kullanılarak dolar cinsinden gösterilir. Fiyat değiştiği için dolar tutarı yaklaşıktır; denemek istediğiniz herhangi bir fiyatı yazabilirsiniz.</p>
+      <p>EIP-1559'dan (London güncellemesi) beri her blok, son blokların ne kadar dolu olduğuna göre bir temel ücret belirler ve protokol bu kısmı yakar. Bunun üstüne blok üreticisi için bir öncelik bahşişi ekleyebilirsiniz. Gas birimi başına maliyetiniz temel ücret artı bahşiştir ve bu tutar işlemin harcadığı gas ile çarpılır. Cüzdanlar imzalamadan önce normalde en kötü durum için bir üst sınır gösterir; siz yalnızca işleminizi içeren bloğun gerçek temel ücretini ödersiniz, dolayısıyla üst sınırdan arta kalan tutar bakiyenizde kalır.</p>
+      <p>Buradaki hesaplama kesin tam sayılarla yapılır. Girdiğiniz gwei değerleri tam sayı wei'ye çevrilir ve sayfa ücreti gwei, ETH ve kutuya yazdığınız ETH fiyatına göre yaklaşık dolar toplamı olarak gösterir.</p>
 
       <h2>Güncel ücret nereden geliyor</h2>
-      <p>Düğme, herkese açık bir düğüm olan <a href="https://www.publicnode.com/">PublicNode</a>'dan son bloğun temel ücretini ve önerdiği öncelik ücretini ister; fiyat için de ağın Chainlink ETH/USD fiyat akışını (aynı düğümde sade bir sözleşme çağrısıyla okunur) sorgular. Bu, tarayıcınızdan yapılan salt okunur bir istektir: cüzdan, adres ya da yazdığınız hiçbir şey gönderilmez, ancak düğüm her web sitesi gibi IP adresinizi görür. Düğüm beş saniye içinde yanıt vermezse alanlarda sizin sayılarınız kalır ve kendi sayılarınızı yazabilirsiniz.</p>
-      <p><strong>Base</strong> bir katman 2 ağıdır ve ücretinin bu sayfanın dışarıda bıraktığı ikinci bir kısmı vardır: işlemin verisini Ethereum'a yazmanın maliyeti. Bu maliyet burada gösterilen tutarın üstüne eklenir ve genellikle Ethereum'un ücretinin yanında küçüktür. Her iki ağda da ücretler bir bloktan ötekine değişebilir; gösterilen tutar bir tahmindir, teklif değildir.</p>
+      <p>Düğmeye tıkladığınızda sayfa, son bloğun temel ücretini, önerilen bir öncelik bahşişini ve aynı düğümde salt okunur bir sözleşme çağrısıyla Chainlink'in ETH/USD fiyat akışını <a href="https://www.publicnode.com/">PublicNode</a> üzerinden sorgular. Tarayıcınız isteği herhangi bir cüzdan veya adres eklemeden doğrudan gönderir, ancak PublicNode her web sitesi gibi IP adresinizi görür. RPC beş saniye içinde yanıt vermezse hesaplayıcı sayılarınıza dokunmaz, böylece kendi sayılarınızı yazabilirsiniz.</p>
+      <p><strong>Base</strong> bir katman 2 ağıdır, bu yüzden gerçek işlemler Ethereum'a veri yazma ücreti de öder ve bu araç o kısmı dışarıda bırakır. Bu ek kısım genellikle ana ağ ücretlerinin yanında çok küçüktür ve her iki zincirde de ücretler bloktan bloğa değişir; bu yüzden bu sayıları kesin teklif yerine tahmin olarak değerlendirin.</p>
 
       <h2>Çözümlü örnekler</h2>
-      <p>Bunları 15 Kasım 2026'da bu sayfanın kendi koduyla, uydurma bir 30 gwei fiyatıyla (temel ücret 29 artı 1 bahşiş) ve $3 000 olan ETH ile çalıştırdım. Rakamlar örnektir, bugünkü ücretler değildir.</p>
+      <p>Bu örnekleri 15 Kasım 2026'da bu sayfada, 30 gwei örnek fiyat (29 temel ücret artı 1 gwei bahşiş) ve $3 000 ETH fiyatıyla hesapladım:</p>
       <ul>
-        <li><strong>ETH transferi, 21 000 gas:</strong> 630 000 gwei, yani 0.00063 ETH veya $1.89.</li>
-        <li><strong>Token transferi, 65 000 gas:</strong> 1 950 000 gwei, yani 0.00195 ETH veya $5.85.</li>
-        <li><strong>Takas, 150 000 gas:</strong> 4 500 000 gwei, yani 0.0045 ETH veya $13.50.</li>
-        <li><strong>Aynı ETH transferi 0.01 gwei fiyatla</strong>, Base'in ve diğer katman 2 ağlarının sık görülen bir fiyatı: 210 gwei, yani 0.00000021 ETH veya $0.001'den az.</li>
+        <li><strong>ETH transferi, 21 000 gas:</strong> 630 000 gwei veya 0.00063 ETH ($1.89).</li>
+        <li><strong>Token transferi, 65 000 gas:</strong> 1 950 000 gwei veya 0.00195 ETH ($5.85).</li>
+        <li><strong>Takas, 150 000 gas:</strong> 4 500 000 gwei veya 0.0045 ETH ($13.50).</li>
+        <li><strong>Aynı ETH transferi 0.01 gwei fiyatla</strong> (Base ve diğer katman 2 zincirlerinde tipik): 210 gwei veya 0.00000021 ETH ($0.001'in altında).</li>
       </ul>
-      <p>gwei ile ETH arasında tek başına çeviri yapmak için <a href="/tr/tools/eth-units/">wei, gwei ve ETH dönüştürücüyü</a> kullanın.</p>
+      <p>Yalnızca birimler arasında dönüşüm yapmanız gerekiyorsa <a href="/tr/tools/eth-units/">wei, gwei ve ETH dönüştürücüyü</a> kullanın.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong>, imzalamadan önce ücreti gösterir: Chrome, Android ve Mac için, okuyabileceğiniz yaklaşık 3 200 satır TypeScript'ten oluşan açık kaynaklı bir Ethereum cüzdanı.</p>
+        <p><strong>Plain Wallet</strong> imzalamadan önce ücreti gösterir. Chrome, Android ve Mac için yaklaşık 3 200 satır okunabilir TypeScript'ten oluşan açık kaynaklı bir Ethereum cüzdanıdır.</p>
         <p><a href="/tr/?utm_source=tool&amp;utm_campaign=gas-fee">Plain Wallet'ı görün</a></p>
       </div>
     </main>

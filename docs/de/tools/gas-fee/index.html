@@ -151,7 +151,7 @@
     </header>
     <main>
       <h1>Ethereum-Gasgebühren-Rechner</h1>
-      <p class="lede">Eine Transaktionsgebühr ist das verbrauchte Gas mal dem Preis je Gas-Einheit, und dieser Preis wird in gwei angegeben. Eine einfache ETH-Überweisung verbraucht 21 000 Gas, bei 30 gwei kostet sie also 630 000 gwei, das sind 0.00063 ETH. Wählen Sie Ethereum oder Base, lesen Sie die aktuelle Gebühr von einem öffentlichen Node ab oder geben Sie Ihre eigene ein, und sehen Sie die Kosten in gwei, ETH und Dollar.</p>
+      <p class="lede">Eine Ethereum-Transaktionsgebühr ist verbrauchtes Gas mal Gaspreis in gwei. Eine einfache ETH-Überweisung verbraucht 21 000 Gas, bei 30 gwei kostet sie also 630 000 gwei (0.00063 ETH). Wählen Sie Ethereum oder Base, rufen Sie aktuelle Gebühren von einem öffentlichen Node ab oder geben Sie eigene Werte ein, um die Gesamtkosten in gwei, ETH und USD zu sehen.</p>
 
       <div class="row">
         <div>
@@ -186,7 +186,7 @@
           <input id="gas" inputmode="numeric" autocomplete="off" value="21000" />
         </div>
       </div>
-      <p id="status" class="out note" role="status">Die Felder enthalten Beispielzahlen, bis Sie die aktuelle Gebühr ablesen oder sie ändern.</p>
+      <p id="status" class="out note" role="status">Es sind Beispielzahlen geladen, bis Sie die aktuelle Gebühr ablesen oder Ihre eigenen Werte eingeben.</p>
       <p id="error" class="out bad" role="alert"></p>
       <div class="big" id="total" aria-live="polite"></div>
 
@@ -195,28 +195,28 @@
         <thead><tr><th scope="col">Transaktion</th><th scope="col">Verbrauchtes Gas</th><th scope="col">Gebühr in ETH</th><th scope="col">Gebühr in USD</th></tr></thead>
         <tbody id="presets"></tbody>
       </table>
-      <p class="note">Eine einfache ETH-Überweisung verbraucht immer 21 000 Gas. Die beiden anderen Werte sind grobe, runde Richtwerte: Eine Token-Überweisung braucht üblicherweise etwa 45 000 bis 65 000 Gas und ein Swap auf einer dezentralen Börse etwa 120 000 bis 200 000, je nach Contract. Ihre Wallet zeigt Ihnen die tatsächliche Schätzung, bevor Sie bestätigen.</p>
+      <p class="note">Eine einfache ETH-Überweisung verbraucht immer 21 000 Gas. Die beiden anderen Zeilen sind grobe Spannen: Eine Token-Überweisung liegt meist bei etwa 45 000 bis 65 000 Gas, und ein DEX-Swap braucht je nach Contract etwa 120 000 bis 200 000. Ihre Wallet zeigt Ihnen die tatsächliche Schätzung, bevor Sie signieren.</p>
 
       <h2>So wird die Gebühr berechnet</h2>
-      <p>Seit dem London-Upgrade (EIP-1559) hat jeder Block eine Basisgebühr, die das Protokoll danach festlegt, wie voll die vorherigen Blöcke waren, und die verbrannt wird. Zusätzlich können Sie eine Prioritätsgebühr anbieten, die an den Blockproduzenten geht. Was Sie je Gas-Einheit zahlen, ist die Basisgebühr plus die Prioritätsgebühr, und die Gebühr ist dieser Preis mal das Gas, das die Transaktion tatsächlich verbraucht. Die Zahl, die eine Wallet vor dem Senden anzeigt, ist meist ein Höchstwert: Eine Transaktion zahlt die Basisgebühr ihres eigenen Blocks, die niedriger sein kann als die von Ihnen gesetzte Obergrenze, und die Differenz wird nicht berechnet.</p>
-      <p>Diese Seite multipliziert exakte ganze Zahlen: Ihre gwei-Werte werden zu ganzen Zahlen in wei, und die Gebühr wird in gwei, in ETH und, mit dem ETH-Preis aus dem Feld, in Dollar angezeigt. Der Dollarbetrag ist ungefähr, weil sich der Preis ändert; ändern Sie ihn auf jeden Preis, den Sie testen möchten.</p>
+      <p>Seit EIP-1559 (dem London-Upgrade) legt jeder Block eine Basisgebühr anhand der Auslastung der letzten Blöcke fest, und das Protokoll verbrennt diesen Teil. Zusätzlich können Sie dem Blockproduzenten ein Prioritäts-Trinkgeld geben. Ihre Kosten pro Gaseinheit sind Basisgebühr plus Trinkgeld; das Ganze wird mit dem Gas multipliziert, das die Transaktion verbraucht. Wallets zeigen vor dem Signieren normalerweise eine Obergrenze für den ungünstigsten Fall an; Sie zahlen jedoch nur die tatsächliche Basisgebühr des Blocks, der Ihre Transaktion aufnimmt, sodass der nicht genutzte Rest der Obergrenze in Ihrem Guthaben bleibt.</p>
+      <p>Die Berechnung hier arbeitet mit exakten ganzen Zahlen. Ihre gwei-Eingaben werden in ganze wei umgerechnet, und die Seite zeigt die Gebühr in gwei, ETH und als ungefähren Dollarbetrag auf Basis des ETH-Preises an, den Sie in das Feld eingeben.</p>
 
       <h2>Woher die aktuelle Gebühr kommt</h2>
-      <p>Die Schaltfläche fragt einen öffentlichen Node, <a href="https://www.publicnode.com/">PublicNode</a>, nach der Basisgebühr des neuesten Blocks und nach der dort vorgeschlagenen Prioritätsgebühr, und fragt für den Preis den ETH/USD-Preis-Feed von Chainlink im jeweiligen Netzwerk ab (per einfachem Contract-Aufruf auf demselben Node). Das ist eine reine Leseanfrage aus Ihrem Browser: Es werden keine Wallet, keine Adresse und nichts von dem, was Sie eingegeben haben, gesendet, aber der Node sieht Ihre IP-Adresse, wie jede Website. Antwortet der Node nicht innerhalb von fünf Sekunden, behalten die Felder Ihre Zahlen, und Sie können Ihre eigenen eingeben.</p>
-      <p><strong>Base</strong> ist ein Layer 2, und seine Gebühr hat einen zweiten Teil, den diese Seite weglässt: die Kosten für das Veröffentlichen der Transaktionsdaten auf Ethereum. Sie kommen zu der hier gezeigten Gebühr hinzu und sind neben der Gebühr von Ethereum meist klein. Die Gebühren beider Netzwerke können sich von Block zu Block ändern, und der Betrag ist eine Schätzung, kein Angebot.</p>
+      <p>Ein Klick auf die Schaltfläche fragt bei <a href="https://www.publicnode.com/">PublicNode</a> die Basisgebühr des neuesten Blocks, ein vorgeschlagenes Prioritäts-Trinkgeld und den ETH/USD-Preis-Feed von Chainlink über einen reinen Leseaufruf des Contracts auf demselben Node ab. Ihr Browser sendet die Anfrage direkt ohne Wallet oder Adresse, allerdings sieht PublicNode Ihre IP-Adresse wie jede Website. Antwortet der RPC nicht innerhalb von fünf Sekunden, lässt der Rechner Ihre Zahlen unverändert, sodass Sie Ihre eigenen eingeben können.</p>
+      <p><strong>Base</strong> ist ein Layer-2-Netzwerk, daher zahlen echte Transaktionen zusätzlich eine Gebühr für das Veröffentlichen der Daten auf Ethereum, die dieses Tool weglässt. Dieser Zusatzbetrag ist im Vergleich zu den Mainnet-Gebühren meist winzig, und auf beiden Chains ändern sich die Gebühren von Block zu Block; betrachten Sie diese Zahlen also als Schätzungen, nicht als feste Angebote.</p>
 
       <h2>Rechenbeispiele</h2>
-      <p>Ich habe diese Beispiele am 15. November 2026 mit dem eigenen Code dieser Seite berechnet, mit einem ausgedachten Preis von 30 gwei (Basisgebühr 29 plus 1 Trinkgeld) und ETH zu $3 000. Die Zahlen sind Beispiele, nicht die heutigen Gebühren.</p>
+      <p>Ich habe diese Beispiele am 15. November 2026 auf dieser Seite durchgerechnet, bei einem Beispielpreis von 30 gwei (29 Basisgebühr plus 1 gwei Trinkgeld) und ETH bei $3 000:</p>
       <ul>
-        <li><strong>ETH-Überweisung, 21 000 Gas:</strong> 630 000 gwei, das sind 0.00063 ETH oder $1.89.</li>
-        <li><strong>Token-Überweisung, 65 000 Gas:</strong> 1 950 000 gwei, das sind 0.00195 ETH oder $5.85.</li>
-        <li><strong>Swap, 150 000 Gas:</strong> 4 500 000 gwei, das sind 0.0045 ETH oder $13.50.</li>
-        <li><strong>Dieselbe ETH-Überweisung bei 0.01 gwei</strong>, einem Preis, den Base und andere Layer-2-Netzwerke oft haben: 210 gwei, das sind 0.00000021 ETH oder weniger als $0.001.</li>
+        <li><strong>ETH-Überweisung, 21 000 Gas:</strong> 630 000 gwei oder 0.00063 ETH ($1.89).</li>
+        <li><strong>Token-Überweisung, 65 000 Gas:</strong> 1 950 000 gwei oder 0.00195 ETH ($5.85).</li>
+        <li><strong>Swap, 150 000 Gas:</strong> 4 500 000 gwei oder 0.0045 ETH ($13.50).</li>
+        <li><strong>Dieselbe ETH-Überweisung bei 0.01 gwei</strong> (typisch auf Base und anderen Layer-2-Chains): 210 gwei oder 0.00000021 ETH (unter $0.001).</li>
       </ul>
-      <p>Um nur zwischen gwei und ETH umzurechnen, nutzen Sie den <a href="/de/tools/eth-units/">Wei-in-ETH- und Gwei-Rechner</a>.</p>
+      <p>Wenn Sie nur zwischen Einheiten umrechnen möchten, nutzen Sie den <a href="/de/tools/eth-units/">Wei-, Gwei- und ETH-Rechner</a>.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> zeigt die Gebühr, bevor Sie signieren: eine Open-Source-Ethereum-Wallet für Chrome, Android und Mac in etwa 3.200 Zeilen TypeScript, die Sie lesen können.</p>
+        <p><strong>Plain Wallet</strong> zeigt die Gebühr, bevor Sie signieren. Es ist eine Open-Source-Ethereum-Wallet für Chrome, Android und Mac in rund 3.200 Zeilen lesbarem TypeScript.</p>
         <p><a href="/de/?utm_source=tool&amp;utm_campaign=gas-fee">Plain Wallet ansehen</a></p>
       </div>
     </main>

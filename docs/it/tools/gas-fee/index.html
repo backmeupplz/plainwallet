@@ -151,7 +151,7 @@
     </header>
     <main>
       <h1>Calcolatore delle commissioni gas di Ethereum</h1>
-      <p class="lede">La commissione di una transazione è il gas che consuma moltiplicato per il prezzo di ogni unità di gas, e il prezzo si indica in gwei. Un semplice trasferimento di ETH consuma 21 000 gas, quindi a 30 gwei costa 630 000 gwei, cioè 0.00063 ETH. Scegli Ethereum o Base, leggi la commissione attuale da un nodo pubblico oppure inserisci la tua, e vedi il costo in gwei, ETH e dollari.</p>
+      <p class="lede">Una commissione di transazione su Ethereum è il gas utilizzato moltiplicato per il prezzo del gas in gwei. Un semplice trasferimento di ETH consuma 21 000 gas, quindi a 30 gwei costa 630 000 gwei (0.00063 ETH). Scegli Ethereum o Base, carica le commissioni in tempo reale da un nodo pubblico oppure inserisci le tue, per ottenere il totale in gwei, ETH e USD.</p>
 
       <div class="row">
         <div>
@@ -186,7 +186,7 @@
           <input id="gas" inputmode="numeric" autocomplete="off" value="21000" />
         </div>
       </div>
-      <p id="status" class="out note" role="status">I campi contengono numeri di esempio finché non leggi la commissione attuale o non li modifichi.</p>
+      <p id="status" class="out note" role="status">Sono caricati numeri di esempio finché non leggi la commissione in tempo reale o non digiti i tuoi.</p>
       <p id="error" class="out bad" role="alert"></p>
       <div class="big" id="total" aria-live="polite"></div>
 
@@ -195,28 +195,28 @@
         <thead><tr><th scope="col">Transazione</th><th scope="col">Gas utilizzato</th><th scope="col">Commissione in ETH</th><th scope="col">Commissione in USD</th></tr></thead>
         <tbody id="presets"></tbody>
       </table>
-      <p class="note">Un semplice trasferimento di ETH consuma sempre 21 000 gas. Le altre due sono cifre approssimative e arrotondate: un trasferimento di token consuma di solito tra circa 45 000 e 65 000 gas, e uno swap su un exchange decentralizzato tra circa 120 000 e 200 000, a seconda del contratto. Il tuo wallet mostra la stima reale prima che tu confermi.</p>
+      <p class="note">Un semplice trasferimento di ETH consuma sempre 21 000 gas. Le altre due righe sono intervalli indicativi: un trasferimento di token richiede di solito tra 45 000 e 65 000 gas, mentre uno swap su un DEX va da 120 000 a 200 000 gas circa a seconda del contratto. Il tuo wallet ti fornisce la stima effettiva prima che tu firmi.</p>
 
       <h2>Come si calcola la commissione</h2>
-      <p>Dall’aggiornamento London (EIP-1559) ogni blocco ha una commissione base, stabilita dal protocollo in base a quanto erano pieni i blocchi precedenti, e che viene bruciata. In aggiunta puoi offrire una commissione di priorità, che va al produttore del blocco. Ciò che paghi per ogni unità di gas è la commissione base più la commissione di priorità, e la commissione è quel prezzo moltiplicato per il gas che la transazione consuma davvero. Il numero che un wallet mostra prima dell’invio è di solito un massimo: una transazione paga la commissione base del proprio blocco, che può essere inferiore al tetto che hai impostato, e l’eventuale differenza non viene addebitata.</p>
-      <p>Questa pagina moltiplica numeri interi esatti: i tuoi valori in gwei diventano numeri interi di wei, e la commissione è mostrata in gwei, in ETH e, usando il prezzo di ETH indicato nel campo, in dollari. La cifra in dollari è approssimativa perché il prezzo varia; modificala con qualsiasi prezzo tu voglia provare.</p>
+      <p>Da EIP-1559 (l’aggiornamento London), ogni blocco imposta una commissione base in funzione di quanto erano pieni i blocchi recenti, e il protocollo brucia quella parte. Puoi aggiungere una mancia di priorità per il produttore del blocco. Il costo per unità di gas è la commissione base più la mancia, e il totale si ottiene moltiplicandolo per il gas usato dalla transazione. I wallet di solito mostrano un tetto massimo per il caso peggiore prima che tu firmi; paghi però solo la commissione base effettiva del blocco che include la tua transazione, quindi l’eventuale eccedenza resta nel tuo saldo.</p>
+      <p>I calcoli qui usano numeri interi esatti. I tuoi valori in gwei vengono convertiti in wei interi e la pagina mostra la commissione in gwei, in ETH e come totale approssimativo in dollari usando il prezzo di ETH che inserisci nel campo.</p>
 
       <h2>Da dove arriva la commissione attuale</h2>
-      <p>Il pulsante chiede a un nodo pubblico, <a href="https://www.publicnode.com/">PublicNode</a>, la commissione base dell’ultimo blocco e la commissione di priorità che suggerisce, e chiede il prezzo al feed ETH/USD di Chainlink della rete (letto con una semplice chiamata al contratto sullo stesso nodo). È una richiesta di sola lettura dal tuo browser: non vengono inviati wallet, indirizzo né nulla di ciò che hai digitato, ma il nodo vede il tuo indirizzo IP, come ogni sito web. Se il nodo non risponde entro cinque secondi, i campi conservano i tuoi numeri e puoi inserire i tuoi.</p>
-      <p><strong>Base</strong> è un layer 2, e la sua commissione ha una seconda parte che questa pagina non include: il costo di pubblicare i dati della transazione su Ethereum, che si aggiunge alla commissione oltre all’importo mostrato qui ed è di solito piccolo rispetto alla commissione di Ethereum. Su entrambe le reti le commissioni possono cambiare da un blocco all’altro, e la cifra è una stima, non un preventivo.</p>
+      <p>Cliccando sul pulsante si interroga <a href="https://www.publicnode.com/">PublicNode</a> per ottenere la commissione base dell’ultimo blocco, una mancia di priorità suggerita e il feed di prezzo ETH/USD di Chainlink tramite una chiamata al contratto in sola lettura sullo stesso nodo. Il tuo browser invia la richiesta direttamente senza allegare alcun wallet o indirizzo, anche se PublicNode vede il tuo indirizzo IP come qualsiasi sito web. Se l’RPC non risponde entro cinque secondi, il calcolatore lascia invariati i numeri così puoi digitare i tuoi.</p>
+      <p><strong>Base</strong> è una rete layer 2, quindi le transazioni reali pagano anche una commissione per pubblicare i dati su Ethereum che questo strumento esclude. Questa parte extra è di solito minuscola rispetto alle commissioni della mainnet, e su entrambe le chain le commissioni cambiano blocco dopo blocco, quindi considera questi numeri come stime anziché preventivi.</p>
 
       <h2>Esempi svolti</h2>
-      <p>Ho eseguito questi calcoli con il codice di questa stessa pagina il 15 novembre 2026, con un prezzo inventato di 30 gwei (commissione base 29 più una mancia di 1) e ETH a $3 000. Le cifre sono esempi, non le commissioni di oggi.</p>
+      <p>Ho provato questi calcoli su questa pagina il 15 novembre 2026 con un prezzo di esempio di 30 gwei (29 di commissione base più 1 gwei di mancia) ed ETH a $3 000:</p>
       <ul>
-        <li><strong>Trasferimento di ETH, 21 000 gas:</strong> 630 000 gwei, cioè 0.00063 ETH, ovvero $1.89.</li>
-        <li><strong>Trasferimento di token, 65 000 gas:</strong> 1 950 000 gwei, cioè 0.00195 ETH, ovvero $5.85.</li>
-        <li><strong>Swap, 150 000 gas:</strong> 4 500 000 gwei, cioè 0.0045 ETH, ovvero $13.50.</li>
-        <li><strong>Lo stesso trasferimento di ETH a 0.01 gwei</strong>, un prezzo frequente su Base e altre reti layer 2: 210 gwei, cioè 0.00000021 ETH, ovvero meno di $0.001.</li>
+        <li><strong>Trasferimento di ETH, 21 000 gas:</strong> 630 000 gwei, o 0.00063 ETH ($1.89).</li>
+        <li><strong>Trasferimento di token, 65 000 gas:</strong> 1 950 000 gwei, o 0.00195 ETH ($5.85).</li>
+        <li><strong>Swap, 150 000 gas:</strong> 4 500 000 gwei, o 0.0045 ETH ($13.50).</li>
+        <li><strong>Lo stesso trasferimento di ETH a 0.01 gwei</strong> (tipico su Base e altre chain layer 2): 210 gwei, o 0.00000021 ETH (meno di $0.001).</li>
       </ul>
-      <p>Per convertire soltanto tra gwei ed ETH, usa il <a href="/it/tools/eth-units/">convertitore da wei a ETH e gwei</a>.</p>
+      <p>Se ti serve solo convertire tra unità, usa il <a href="/it/tools/eth-units/">convertitore di wei, gwei ed ETH</a>.</p>
 
       <div class="cta">
-        <p><strong>Plain Wallet</strong> mostra la commissione prima che tu firmi: un wallet Ethereum open source per Chrome, Android e Mac in circa 3.200 righe di TypeScript che puoi leggere.</p>
+        <p><strong>Plain Wallet</strong> mostra la commissione prima che tu firmi. È un wallet Ethereum open source per Chrome, Android e Mac in circa 3.200 righe di TypeScript leggibile.</p>
         <p><a href="/it/?utm_source=tool&amp;utm_campaign=gas-fee">Scopri Plain Wallet</a></p>
       </div>
     </main>
