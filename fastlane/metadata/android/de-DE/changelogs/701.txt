@@ -1,0 +1,1 @@
+Aktualisierte Bibliotheken, auf denen das Wallet aufbaut.

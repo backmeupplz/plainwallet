@@ -1,0 +1,1 @@
+De bibliotheken waarop de wallet is gebouwd zijn bijgewerkt.

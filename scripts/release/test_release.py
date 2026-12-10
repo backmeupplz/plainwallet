@@ -485,6 +485,7 @@ class ReleaseTests(unittest.TestCase):
                 return version
             if url.endswith("/versions/"):
                 self.assertIn(b'name="source"', kw["body"])
+                self.assertIn(b'name="approval_notes"', kw["body"])
                 self.assertIn(b'name="upload"', kw["body"])
                 return {"id": 7}
             if url.endswith("/upload/"):

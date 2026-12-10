@@ -297,6 +297,18 @@ def amo_token(env):
     return (data + b"." + base64.urlsafe_b64encode(hmac.new(env["AMO_JWT_SECRET"].encode(), data, hashlib.sha256).digest()).rstrip(b"=")).decode()
 
 
+# AMO's "Notes to Reviewers": how to rebuild the submitted zip from the attached source (also in README.md)
+AMO_REVIEWER_NOTES = """Source code: the attached source archive is `git archive` of the release commit, with the build instructions in README.md ("Rebuilding the Firefox add-on").
+
+Build (Linux, macOS or Windows; built and released on Ubuntu 24.04 with Node.js 26.8.2 and the npm that ships with it):
+1. Unpack the source archive and open a terminal in it.
+2. npm ci (installs the exact versions pinned in package-lock.json from the npm registry; no install scripts run)
+3. npm exec -- wxt build -b firefox --mv3
+4. The add-on is the contents of .output/firefox-mv3/ (manifest.json at its root), file for file the same as the submitted zip.
+
+The JavaScript is bundled by WXT (Vite) from the TypeScript in entrypoints/ and lib/; nothing in the repository is minified or prebuilt."""
+
+
 def firefox(meta, env, journal, api=request, pause=time.sleep):
     base = "https://addons.mozilla.org/api/v5/addons/"
     addon = base + "addon/" + quote(env["AMO_ADDON_ID"], safe="") + "/"
@@ -332,7 +344,7 @@ def firefox(meta, env, journal, api=request, pause=time.sleep):
             pause(10)
         require(validated.get("processed") and validated.get("valid") and not validated.get("submitted"), "AMO validation failed/pending/already submitted; inspect console")
         require(validated.get("version") == meta["version"] and validated.get("channel") == "listed", "AMO upload identity mismatch")
-        data, kind = multipart({"upload": upload["uuid"], "license": "MIT"}, {"source": "release-out/firefox-source.zip"})
+        data, kind = multipart({"upload": upload["uuid"], "license": "MIT", "approval_notes": AMO_REVIEWER_NOTES}, {"source": "release-out/firefox-source.zip"})
         created = journal.once("review", lambda: call(addon + "versions/", method="POST", body=data, content_type=kind), lambda r: {"id": r["id"]})
         version = call(addon + "versions/" + str(created["id"]) + "/")
     require(version.get("version") == meta["version"] and version.get("source") and version.get("channel") == "listed", "AMO did not confirm listed version with source")

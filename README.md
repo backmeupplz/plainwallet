@@ -69,6 +69,17 @@ npx wxt zip -b firefox --mv3   # → .output/plainwallet-<version>-firefox.zip
 
 The build is unsigned, so either load it temporarily from `about:debugging` (removed, with its storage, on restart), or in a browser that allows it (LibreWolf, Firefox Developer Edition/Nightly) set `xpinstall.signatures.required` to `false`, rename the zip to `.xpi` and open it in the browser. That pref turns off signature checks for every extension.
 
+#### Rebuilding the Firefox add-on (for Firefox Add-ons reviewers)
+
+The source archive attached to each Firefox Add-ons version is `git archive` of the release commit. Releases are built on Ubuntu 24.04 with Node.js 26.8.2 and the npm that ships with it; from the unpacked archive:
+
+```sh
+npm ci                                   # exact versions from package-lock.json, no install scripts
+npm exec -- wxt build -b firefox --mv3   # → .output/firefox-mv3/
+```
+
+`.output/firefox-mv3/` is, file for file, the submitted add-on (its `manifest.json` at the zip root). WXT (Vite) bundles it from the TypeScript in `entrypoints/` and `lib/`; nothing in the repository is minified or prebuilt.
+
 ### Safari and the Mac app
 
 Get [Plain Wallet on the Mac App Store](https://apps.apple.com/app/id6817506091). Then open Safari → Settings → Extensions, turn on **Plain Wallet** and allow it on websites. The app's own window is the same wallet.
