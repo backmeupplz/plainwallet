@@ -10,7 +10,7 @@
 # JPEGs to
 #   appstore/screenshots/<locale>/<n>.jpg                      iPhone 6.9" (1320x2868)
 #   appstore/screenshots/<locale>/ipad/<n>.jpg                 iPad 13" (2064x2752)
-#   appstore/screenshots/<locale>/duo-outer|duo-inner/<n>.jpg   iPhone Duo (1398x2034 and 2007x2853)
+#   appstore/screenshots/<locale>/duo-outer|duo-inner/<n>.jpg   iPhone Duo (1398x2034 and 2853x2007)
 #   appstore/screenshots/<locale>/mac/<n>.jpg                  Mac (2880x1800)
 #   fastlane/metadata/android/<Play code>/images/{phone,sevenInch,tenInch}Screenshots/<n>.jpg and featureGraphic.jpg
 # and prints a JSON report; exits 1 if any check fails or a raw shot is missing.
@@ -31,7 +31,7 @@ LOCALES = {
     'id': ('id', 'id'), 'vi': ('vi', 'vi'), 'th': ('th', 'th'),
 }
 TARGETS = {  # final size
-    'ios': (1320, 2868), 'ipad': (2064, 2752), 'duo-outer': (1398, 2034), 'duo-inner': (2007, 2853),
+    'ios': (1320, 2868), 'ipad': (2064, 2752), 'duo-outer': (1398, 2034), 'duo-inner': (2853, 2007),
     'phone': (1080, 2160), 'tab7': (1200, 1920), 'tab10': (1600, 2560), 'mac': (2880, 1800),
 }
 PLAY = {'phone': 'phoneScreenshots', 'tab7': 'sevenInchScreenshots', 'tab10': 'tenInchScreenshots'}
@@ -130,8 +130,8 @@ body {{ background: {BG}; font-family: {fonts}; color: #fff; position: relative;
 
 def shot_frame(target, locale, caption, img, size):
     W, H = TARGETS[target]
-    m = round(W * 0.06)
-    cap = round(H * 0.15)  # the caption's area, from the top edge
+    m = round(min(W, H) * 0.06)
+    cap = round(H * (0.15 if H > W else 0.2))  # the caption's area, from the top edge: more of a landscape one
     gap = 48
     # the whole screenshot, as large as fits under the caption, centered
     rw, rh = size
@@ -310,7 +310,9 @@ async def main():
         for i, (out, target, imgs, doc) in enumerate(jobs()):
             missing = [img for img in imgs if not os.path.exists(img)]
             if missing:
-                if target.startswith('duo'):  # optional: see ios.sh
+                # a Duo set is optional (ios.sh takes it only with DUO_HINGE): with none of its raw shots its JPEGs stay
+                # as they are, but part of one is missing like any other
+                if target.startswith('duo') and not any(os.path.exists(os.path.join(os.path.dirname(img), f'{k}.png')) for img in imgs for k in range(1, 6)):
                     continue
                 report.append({'out': os.path.relpath(out, repo), 'problems': [f'missing raw shot {os.path.relpath(img, raw)}' for img in missing]})
                 bad += 1

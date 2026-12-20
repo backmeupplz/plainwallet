@@ -1,15 +1,20 @@
 #!/bin/bash
-# scripts/shots/ios.sh <simulator id> <raw dir> <ios|ipad|duo-outer> [UI language ...]   (from the repo root)
+# scripts/shots/ios.sh <simulator id> <raw dir> <ios|ipad|duo-outer|duo-inner> [UI language ...]   (from the repo root)
 # The release build of the iOS app on a simulator, per language from a fresh install, through ios/Shots (the UI test
 # that drives it): PNGs to <raw>/<target>/<language>/<n>.png for compose.py. ios is an iPhone 18 Pro Max on iOS 27.0
 # (1320x2868, the 6.9" set); ipad an iPad Pro 13-inch (M5) (2064x2752, the 13" set); duo-outer an iPhone Duo on iOS 27.1,
-# folded (1398x2034). The Duo can't be unfolded
-# without Simulator.app, so there's no raw duo-inner set; compose.py skips it. SHOTS_ONLY=3 takes just shot 3; give it its own
-# raw dir, since a failed language's PNGs are deleted. The app is built with SHOTS, which puts Shots.swift's style on sites.
+# folded (its cover display, 1398x2034), duo-inner the same Duo unfolded (its inner display, 2853x2007). The Duo's hinge
+# moves only through DUO_HINGE=<duo-hinge>, built from github.com/tosbaha/duo-fold-control (tools/duo-hinge.m, private
+# CoreSimulator SPI, so it stays out of this repo); both Duo targets need it. The test runner won't launch on an unfolded Duo,
+# so each attempt starts folded and the test leaves an unfold file for this script once the app is up. SHOTS_ONLY=3
+# takes just shot 3; give it its own raw dir, since a failed language's PNGs are deleted. The app is built with SHOTS,
+# which puts Shots.swift's style on sites.
 set -uo pipefail
 sim=$1 raw=$2 target=$3
 shift 3
 langs=("$@")
+hinge=${DUO_HINGE:-}
+duo=; case $target in duo-*) duo=1; [ -x "$hinge" ] || { echo "$target: set DUO_HINGE to a built duo-hinge"; exit 1; } ;; esac
 [ ${#langs[@]} -gt 0 ] || langs=(en en-GB de fr es es-419 pt-BR pt-PT it nl ru uk pl tr sv ar ja ko zh-Hans zh-Hant hi id vi th)
 build=build-shots
 app="$build/Build/Products/Release-iphonesimulator/Plain Wallet.app"
@@ -35,10 +40,23 @@ for lang in "${langs[@]}"; do
   for attempt in 1 2; do
     xcrun simctl uninstall "$sim" com.borodutch.plainwallet 2>/dev/null
     xcrun simctl install "$sim" "$app"
+    [ -z "$duo" ] || "$hinge" -d "$sim" closed >/dev/null
+    rm -f "$out/unfold"
     # Send and Close by their labels in this language: the test can't see the page's classes
-    if TEST_RUNNER_SHOTS_LANG=$lang TEST_RUNNER_SHOTS_DIR=$(cd "$out" && pwd) TEST_RUNNER_SHOTS_ONLY=${SHOTS_ONLY:-} \
-        TEST_RUNNER_SHOTS_SEND="$(word "$lang" Send)" TEST_RUNNER_SHOTS_CLOSE="$(word "$lang" Close)" xcodebuild test -project scripts/shots/ios/Shots.xcodeproj -scheme Shots \
-        -destination "id=$sim" -derivedDataPath "$build/ui-$sim" -collect-test-diagnostics never > "$out/test.log" 2>&1; then
+    TEST_RUNNER_SHOTS_LANG=$lang TEST_RUNNER_SHOTS_DIR=$(cd "$out" && pwd) TEST_RUNNER_SHOTS_ONLY=${SHOTS_ONLY:-} \
+      TEST_RUNNER_SHOTS_UNFOLD=$([ "$target" = duo-inner ] && echo 1) \
+      TEST_RUNNER_SHOTS_SEND="$(word "$lang" Send)" TEST_RUNNER_SHOTS_CLOSE="$(word "$lang" Close)" xcodebuild test -project scripts/shots/ios/Shots.xcodeproj -scheme Shots \
+      -destination "id=$sim" -derivedDataPath "$build/ui-$sim" -collect-test-diagnostics never > "$out/test.log" 2>&1 &
+    test=$!
+    trap 'kill $test 2>/dev/null' EXIT  # a background job outlives a Ctrl-C of this script
+    while kill -0 $test 2>/dev/null; do  # the test asks for the unfold with a file (Shots.unfold)
+      [ -e "$out/unfold" ] && "$hinge" -d "$sim" flat >/dev/null && rm "$out/unfold"
+      sleep 1
+    done
+    wait $test
+    status=$?
+    trap - EXIT
+    if [ $status = 0 ]; then
       # the app was in this language: the test tapped the button with its translation of "Generate seed phrase" (which
       # tells the two Chinese apart, though not en/en-GB, es/es-419 or pt-BR/pt-PT)
       button=$(word "$lang" "Generate seed phrase")
