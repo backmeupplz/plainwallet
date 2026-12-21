@@ -9,5 +9,4 @@
     <string name="fingerprint_changed">De vingerafdrukken of de schermvergrendeling van dit apparaat zijn gewijzigd, dus ontgrendelen met vingerafdruk is uitgeschakeld. Ontgrendel met je wachtwoord en schakel het opnieuw in via Instellingen.</string>
     <string name="use_password">Gebruik wachtwoord</string>
     <string name="secret_in_address_bar">Dat lijkt op een herstelzin of privésleutel. Typ deze nooit op een website.</string>
-    <string name="write_to">Schrijf naar %1$s</string>
 </resources>

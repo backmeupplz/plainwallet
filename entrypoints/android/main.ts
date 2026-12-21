@@ -1,9 +1,11 @@
 // The apps' wallet page (android/, ios/, macos/): the extension's background and popup in one page, on the API that
 // entrypoints/android-shim.ts provides. The app shows it for the home screen and for approvals.
 import background from '../background'
-import { extras, h, rearm, render } from '../popup/main'
+import { extras, h, rearm, render, toast } from '../popup/main'
+import { SUPPORT } from '@/lib/feedback'
 import { shown, t } from '@/lib/i18n'
 import { isUnlocked, unlock, unlockWithKey } from '@/lib/store'
+import { versionCode } from '@/package.json'
 
 // Messages to and from the app, beyond what the shim handles itself.
 const app = (globalThis as any).plainwalletApp as { send(msg: object): void; listen(fn: (msg: any) => void): void }
@@ -20,6 +22,11 @@ extras.files = false // copy and paste only: a web view has nowhere to save or p
 extras.autolockOff = () => t('When off, the wallet stays unlocked until you lock it, quit the app, or your Mac sleeps or locks its screen.')
 // The phones may then ask for a store rating; they decide when (android/app/src/play/, ios/PlainWallet/RatingPrompt.swift).
 if (!mac) extras.confirmed = () => app.send({ type: 'confirmed' })
+// Send feedback: the app opens its mail app with the email, or, with none, copies it and says so here. The app names
+// its platform, system and device model (message 'about', on start); the build is the store's versionCode everywhere.
+extras.about = { platform: mac ? 'Mac' : 'Android', build: String(versionCode) }
+extras.mail = ({ url, subject, body, text }) => app.send({ type: 'feedback', url, subject, body, text })
+
 // The app just brought this page up: an approval, or you opened the wallet.
 addEventListener('plainwallet-render', () => {
   asked = false
@@ -50,6 +57,8 @@ let section: HTMLElement | undefined // Settings' fingerprint section, redrawn w
 app.listen(async (msg) => {
   // The wallet just came on screen: its Approve and Send wait a moment, whenever they were drawn.
   if (msg.type === 'visible') return rearm()
+  if (msg.type === 'about') return void (extras.about = { ...extras.about, platform: msg.platform, os: msg.os, device: msg.device })
+  if (msg.type === 'feedback-copied') return toast(t('No email app opened, so the address and details are copied. Send them to {email}.', { email: SUPPORT }))
   // On start, on coming back to the app, and after any change: ask again, unless asking just failed (a lockout
   // would only fail again).
   if (msg.type === 'fingerprint') {

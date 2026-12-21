@@ -223,6 +223,20 @@ button.chip { font-weight: 500; color: var(--muted); background: var(--paper); }
 dd.skeleton { width: calc(64rem / 14); height: calc(13rem / 14); margin-block: calc(3rem / 14); }
 /* who is asking, over an approval */
 .site { align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 6px 14px; font-size: calc(13rem / 14); color: var(--ink); background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); }
+/* Send feedback: the button in the home screen's header, and its toast at the bottom, over everything */
+header { container-type: inline-size; }
+header button.feedback { padding-inline: 10px; }
+/* labeled where the header has room; a narrow one (a popup, a phone) keeps it for your account's name, the icon alone */
+@container (max-width: 479px) {
+  header button.feedback { width: var(--tap); height: var(--tap); padding: 0; border-radius: 50%; }
+  header button.feedback > span { display: none; }
+  header button.account { flex-wrap: wrap; row-gap: 0; } /* (watch-only) under your account's name, if it must */
+  header button.account strong { max-width: calc(100% - 16px); } /* the chevron beside it */
+  header button.account .tag { order: 1; }
+}
+.toast { inset: auto 16px max(16px, env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; padding: 10px 8px 10px 16px; color: var(--paper); background: var(--ink); border: 0; border-radius: var(--round); box-shadow: 0 4px 16px var(--shade); }
+.toast:popover-open { display: flex; align-items: center; gap: 8px; }
+.toast button.quiet { color: inherit; text-decoration: underline; }
 /* Settings' last line: each part kept whole, the parts wrapping as a whole */
 .about { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; font-size: calc(13rem / 14); }
 .about > * { white-space: nowrap; }

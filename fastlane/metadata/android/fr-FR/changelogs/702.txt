@@ -1,0 +1,1 @@
+Nouveau bouton « Avis » sur l’écran d’accueil : il ouvre un e-mail pour nous avec la version de l’app et votre système, sans rien de votre portefeuille.

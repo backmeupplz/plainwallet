@@ -1,0 +1,1 @@
+Neue Schaltfläche „Feedback“ auf dem Startbildschirm: Sie öffnet eine E-Mail an uns mit App-Version und System, ohne etwas aus Ihrem Wallet.

@@ -9,5 +9,4 @@
     <string name="fingerprint_changed">ลายนิ้วมือหรือการล็อกหน้าจอในอุปกรณ์นี้มีการเปลี่ยนแปลง การปลดล็อกด้วยลายนิ้วมือจึงถูกปิด ปลดล็อกด้วยรหัสผ่านของคุณ แล้วเปิดอีกครั้งในการตั้งค่า</string>
     <string name="use_password">ใช้รหัสผ่าน</string>
     <string name="secret_in_address_bar">ข้อความนี้ดูเหมือนวลีกู้คืนหรือคีย์ส่วนตัว ห้ามพิมพ์ลงในเว็บไซต์ใดๆ เด็ดขาด</string>
-    <string name="write_to">ส่งอีเมลถึง %1$s</string>
 </resources>

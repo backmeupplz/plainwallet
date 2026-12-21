@@ -1,0 +1,1 @@
+Novo botão Comentários no ecrã inicial: abre um e-mail para nós com a versão da app e o seu sistema, sem nada da sua carteira.

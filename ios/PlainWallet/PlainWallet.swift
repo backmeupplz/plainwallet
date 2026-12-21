@@ -338,6 +338,7 @@ final class Main: UIViewController, WKScriptMessageHandler, WKScriptMessageHandl
         switch msg["type"] as? String {
         case "ready":
             ready = true
+            about()
             setup(msg["setup"] as? Bool == true)
             fingerprint(nil)
             queued.forEach(deliver)
@@ -373,6 +374,14 @@ final class Main: UIViewController, WKScriptMessageHandler, WKScriptMessageHandl
             unlockWithFingerprint()
         case "confirmed": // you closed a transaction's success screen
             RatingPrompt.confirmed(in: view.window?.windowScene)
+        case "feedback": // Send feedback: the mail app, or else the email copied (not a secret), which the page says
+            guard let link = msg["url"] as? String, link.hasPrefix("mailto:"), let url = URL(string: link) else { break }
+            let text = msg["text"] as? String
+            UIApplication.shared.open(url) { [weak self] ok in
+                if ok { return }
+                UIPasteboard.general.string = text
+                self?.toWallet(["type": "feedback-copied"])
+            }
         default:
             break
         }
@@ -388,6 +397,17 @@ final class Main: UIViewController, WKScriptMessageHandler, WKScriptMessageHandl
         requests += 1
         waiting[requests] = replyHandler
         toWallet(["type": "request", "n": requests, "origin": origin, "title": browser.title ?? "", "data": data])
+    }
+
+    /** What Send feedback's email names: iPhone or iPad, the system, and the model (iPhone17,1), never the device's name. */
+    func about() {
+        var u = utsname()
+        uname(&u)
+        let machine = withUnsafeBytes(of: &u.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        let device = UIDevice.current
+        toWallet(["type": "about", "platform": device.userInterfaceIdiom == .pad ? "iPad" : "iPhone",
+                  "os": "\(device.systemName) \(device.systemVersion)",
+                  "device": ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? machine])
     }
 
     /** `msg` without its nil values, as JSON, for entrypoints/android-shim.ts. */
@@ -555,7 +575,6 @@ final class Main: UIViewController, WKScriptMessageHandler, WKScriptMessageHandl
 
     func open(_ link: String) {
         guard !link.contains("\\"), let u = URL(string: link) else { return }
-        if u.scheme?.lowercased() == "mailto" { return UIApplication.shared.open(u) }  // Send feedback: the mail app
         guard Self.web(u) else { return }
         browser.load(URLRequest(url: u))
         showWallet(false)

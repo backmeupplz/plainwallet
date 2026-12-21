@@ -1,0 +1,1 @@
+Ana ekranda yeni Geri bildirim düğmesi: uygulama sürümü ve sisteminiz yazılı olarak bize bir e-posta açar, cüzdanınızdan hiçbir şey içermez.

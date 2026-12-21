@@ -6,6 +6,7 @@ import { lookup, type Level, type Lookup, type Party } from '@/lib/lookup'
 import { checkResponse, parseRequest, requestText } from '@/lib/offline'
 import { accountGroups, addDerivedAccount, addWallet, autolock, exportAccount, exported, isUnlocked, keepExported, load, lock, removeAccount, removeSeedGroup, repair, save, sentTxs, setAutolock, settleSent, signer, TAMPERED, touch, unlock, watchedAddresses, type Network, type Sent, type State, type Token } from '@/lib/store'
 import { checkSecret, newMnemonic, parseSecret } from '@/lib/wallet'
+import { browserName, feedbackMail, SUPPORT, type About } from '@/lib/feedback'
 import { english, say, shown, t, tn, useLanguage, type Table } from '@/lib/i18n'
 import type { Pending } from '../background'
 import { feeValue } from './fee'
@@ -95,10 +96,37 @@ const act = (fn: () => unknown) => async () => {
 /** Filled in by the apps (entrypoints/android): the phones' favorite sites above the balances, fingerprint unlock, and
  * no auto-lock switch (they lock themselves when you leave them); the Mac app's own note under that switch.
  * `files`: watch-only requests and signatures go by file too, not only by copy and paste; the apps only copy.
- * `confirmed`: you closed a confirmed transaction's success screen, when the phones may ask for a store rating. */
+ * `confirmed`: you closed a confirmed transaction's success screen, when the phones may ask for a store rating.
+ * `about` and `mail`: what Send feedback's email names, and how it opens; the apps hand it to their mail app. */
 export const extras = { home: (): Node[] => [], unlock: (): Node[] => [], settings: (): Node[] => [], autolockSetting: true,
   autolockOff: () => t('When off, the wallet stays unlocked until you lock it or restart the browser.'), files: !import.meta.env?.SAFARI,
-  confirmed: () => {} }
+  confirmed: () => {},
+  about: { platform: 'Extension', os: browserName(navigator.userAgent) } as Omit<About, 'version'>,
+  mail: (mail: ReturnType<typeof feedbackMail>) => {
+    // The popup follows the link where it is (a new tab would close it before the toast shows); a sidebar or tab opens
+    // it in a new tab, so a web mail handler (Gmail) never replaces the wallet. A page can't tell whether a mail app
+    // took it, so the toast offers the address and details to copy instead.
+    if (view) window.open(mail.url, '_blank', 'noopener')
+    else h('a', { href: mail.url }).click()
+    toast(t('No email app opened? Copy the address and details, then paste them into an email.'), [t('Copy'),
+      () => navigator.clipboard.writeText(mail.text).then(() => toast(t('Copied. Send them to {email}.', { email: SUPPORT })), () => toast(SUPPORT))])
+  } }
+/** Send feedback: an email with the app, system and language filled in, nothing from the wallet. */
+const feedback = () => extras.mail(feedbackMail({ version: browser.runtime.getManifest().version, language: navigator.language, ...extras.about }))
+/** A message at the bottom for a few seconds, with one action at most. */
+export function toast(text: string, [label, action]: [string?, (() => unknown)?] = []) {
+  document.querySelector('.toast')?.remove()
+  // A popover, so it shows over everything; inside an open dialog (Settings), which leaves the rest of the page inert.
+  const el = h('div', { className: 'toast', role: 'status', popover: 'manual' }, h('span', {}, text),
+    ...(label ? [h('button', { className: 'quiet', onclick: () => (el.remove(), action!()) }, label)] : []))
+  ;(document.querySelector('dialog[open]') ?? document.body).append(el)
+  el.showPopover()
+  setTimeout(() => el.remove(), 8000)
+}
+/** Send feedback on the screens before the wallet is open, where people get stuck; not while a site's request waits,
+ *  whose window (the extension's approval window) must not follow a mail link (a web mail handler would replace it). */
+let requesting = false
+const feedbackLink = () => h('button', { className: 'quiet', hidden: requesting, onclick: feedback }, t('Send feedback…'))
 const icons = {
   lock: 'M7 11V7a5 5 0 0 1 10 0v4 M5 11h14v10H5Z M12 15v2',
   settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M9 3l-1 3-3 1-2 3 2 2-1 3 2 3 3-1 2 3h3l1-3 3-1 2-3-2-2 1-3-2-3-3 1-2-3Z',
@@ -109,6 +137,7 @@ const icons = {
   close: 'M6 6l12 12 M18 6L6 18',
   send: 'M12 19V5 M5 12l7-7 7 7',
   transactions: 'M7 20V4 M3 8l4-4 4 4 M17 4v16 M21 16l-4 4-4-4',
+  feedback: 'M4 5h16v11H9l-5 4Z',
 }
 function icon(path: string) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
@@ -263,7 +292,7 @@ function unlockScreen(waiting?: Pending) {
   const { section, form } = unlockForm(unlock, async () => { error = ''; await render(() => form.isConnected) })
   return [brand(), ...(waiting ? [h('p', { className: 'lead' }, t('{site} is waiting for your approval. Unlock to review it.', { site: waiting.origin }))] : []),
     section, ...extras.unlock(),
-    h('button', { className: 'quiet', onclick: resetDialog }, t('Forgot password?'))]
+    h('button', { className: 'quiet', onclick: resetDialog }, t('Forgot password?')), feedbackLink()]
 }
 
 function resetDialog() {
@@ -1015,8 +1044,7 @@ async function settingsDialog(s: State) {
     ...extras.settings(),
     h('p', { className: 'about' }, h('span', {}, `Plain Wallet ${version}`),
       h('a', { href: 'https://github.com/backmeupplz/plainwallet', target: '_blank', rel: 'noreferrer' }, t('Source code on GitHub')),
-      // The support address of the site and PRIVACY.md, with the version filled in
-      h('a', { href: `mailto:plainwallet@borodutch.com?subject=${encodeURIComponent(`Plain Wallet ${version}`)}`, target: '_blank', rel: 'noreferrer' }, t('Send feedback'))))
+      h('a', { href: '#', onclick: (e: Event) => (e.preventDefault(), feedback()) }, t('Send feedback…'))))
 }
 
 function mainScreen(s: State) {
@@ -1064,7 +1092,7 @@ function mainScreen(s: State) {
     })
   })
   return [
-    h('header', {}, account,
+    h('header', {}, account, h('button', { className: 'quiet feedback', title: t('Feedback'), ariaLabel: t('Feedback'), onclick: feedback }, icon(icons.feedback), h('span', {}, t('Feedback'))),
       iconButton(t('Settings'), icons.settings, () => settingsDialog(s)), iconButton(t('Lock'), icons.lock, act(lock))),
     ...extras.home(),
     h('section', { className: 'card' }, networkPill, hero, copyAddress,
@@ -1093,6 +1121,7 @@ const tamperedScreen = () => [
   h('p', { className: 'callout stamp' }, t('{problem}. Your keys are safe in the encrypted vault, but the wallet won’t use an account list, networks, tokens or connected sites it can’t trust.', { problem: t(TAMPERED) })),
   h('button', { className: 'primary', onclick: act(repair) }, t('Rebuild from the vault')),
   h('p', {}, t('This restores your accounts from the vault and resets networks, tokens, nicknames and connected sites.')),
+  feedbackLink(),
 ]
 
 export async function render(stillCurrent = () => true) {
@@ -1104,12 +1133,13 @@ export async function render(stillCurrent = () => true) {
   const pending: Pending[] = await browser.runtime.sendMessage({ type: 'pending' })
   const unlocked = await isUnlocked()
   if (mine !== renderId || viewClosed || !stillCurrent()) return
+  requesting = pending.length > 0
   let screen: (Node | string)[]
   if (s instanceof Error) {
     // Anything but tampering is storage failing to answer (in the Mac app: the file it shares with Safari).
-    screen = s.message === TAMPERED ? tamperedScreen() : [header(), h('div', { className: 'error', role: 'alert' }, t('Can’t read the wallet: {error}', { error: shown(s) }))]
+    screen = s.message === TAMPERED ? tamperedScreen() : [header(), h('div', { className: 'error', role: 'alert' }, t('Can’t read the wallet: {error}', { error: shown(s) })), feedbackLink()]
   } else if (seed) screen = seedScreen()
-  else if (!s.vault) screen = [walletMode ? header() : brand(), ...walletForm(true)]
+  else if (!s.vault) screen = [walletMode ? header() : brand(), ...walletForm(true), feedbackLink()]
   else if (!unlocked) screen = unlockScreen(pending[0])
   else {
     touch() // using the wallet pushes the auto-lock back

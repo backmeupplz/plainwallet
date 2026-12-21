@@ -9,5 +9,4 @@
     <string name="fingerprint_changed">Les empreintes digitales ou le verrouillage de l’écran de cet appareil ont changé, le déverrouillage par empreinte est donc désactivé. Déverrouillez avec votre mot de passe, puis réactivez-le dans les Paramètres.</string>
     <string name="use_password">Utiliser le mot de passe</string>
     <string name="secret_in_address_bar">Cela ressemble à une phrase de récupération ou à une clé privée. Ne la saisissez jamais sur un site web.</string>
-    <string name="write_to">Écrivez-nous à %1$s</string>
 </resources>

@@ -1,0 +1,1 @@
+Novo botão Feedback na tela inicial: abre um e-mail para nós com a versão do app e seu sistema, sem nada da sua carteira.

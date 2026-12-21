@@ -9,5 +9,4 @@
     <string name="fingerprint_changed">Bu cihazdaki parmak izleri veya ekran kilidi değişti, bu nedenle parmak iziyle kilit açma kapatıldı. Şifrenizle kilidi açın ve Ayarlar’dan yeniden etkinleştirin.</string>
     <string name="use_password">Şifre kullan</string>
     <string name="secret_in_address_bar">Bu bir seed ifadesi veya özel anahtar gibi görünüyor. Bunu asla bir web sitesine yazmayın.</string>
-    <string name="write_to">%1$s adresine yazın</string>
 </resources>

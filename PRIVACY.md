@@ -9,6 +9,7 @@ Plain Wallet has no servers, accounts, analytics or telemetry. Its developer rec
 - To the RPC endpoint of the selected network (a public endpoint by default, or one you or a site you approved configured): your address, to read balances, and the transactions you sign, to broadcast them. That provider also sees your IP address.
 - To websites you connect: the address of the account you connected, and the signatures and transaction hashes you approve.
 - To DeBank, only when you click the history button: your address, in the page it opens.
+- To your mail app, only when you choose Send feedback: an email to us naming the app and its version, your system, device model and language, which you read before you send it. Nothing from your wallet is in it.
 - Android and iOS apps only: what you type in the address bar, if it isn't a web address, to DuckDuckGo as a search. The sites you open see what any browser would show them. Favorite sites stay on your device.
 - To the same RPC, each transaction you review, to simulate it before you approve.
 - Only if you enter a Jev API key in Settings, for each transaction or signature you review:

@@ -71,6 +71,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKScri
         switch msg["type"] as? String {
         case "ready":
             ready = true
+            about()
             queued.forEach(deliver)
             queued = []
         case "show": // an approval
@@ -78,6 +79,13 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKScri
             window.makeKeyAndOrderFront(nil)
         case "open":
             if let link = msg["url"] as? String { open(link) }
+        case "feedback": // Send feedback: the mail app, or else the email copied (not a secret), which the page says
+            guard let link = msg["url"] as? String, link.hasPrefix("mailto:"), let url = URL(string: link) else { break }
+            if !NSWorkspace.shared.open(url) {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(msg["text"] as? String ?? "", forType: .string)
+                toWallet(["type": "feedback-copied"])
+            }
         default: // the phones' browser and fingerprint messages: there's neither here
             break
         }
@@ -90,6 +98,17 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKScri
             return replyHandler(nil, "Not the wallet page")
         }
         replyHandler(Storage.handle(message.body), nil)
+    }
+
+    /** What Send feedback's email names: the system and the model (Mac15,3), never the Mac's name. */
+    func about() {
+        var size = 0
+        sysctlbyname("hw.model", nil, &size, nil, 0)
+        var model = [UInt8](repeating: 0, count: size)
+        sysctlbyname("hw.model", &model, &size, nil, 0)
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        toWallet(["type": "about", "platform": "Mac", "os": "macOS \(v.majorVersion).\(v.minorVersion).\(v.patchVersion)",
+                  "device": String(decoding: model.prefix { $0 != 0 }, as: UTF8.self)])
     }
 
     /** `msg` as JSON, for entrypoints/android-shim.ts. */
@@ -116,9 +135,9 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKScri
         return nil
     }
 
-    // Web links go to the default browser; Send feedback's mailto goes to the default mail app.
+    // Web links go to the default browser.
     func open(_ link: String) {
-        guard let url = URL(string: link), ["https", "http", "mailto"].contains(url.scheme?.lowercased()) else { return }
+        guard let url = URL(string: link), ["https", "http"].contains(url.scheme?.lowercased()) else { return }
         NSWorkspace.shared.open(url)
     }
 

@@ -3,6 +3,8 @@ package com.borodutch.plainwallet;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
@@ -418,6 +420,8 @@ public class MainActivity extends Activity {
             switch (msg.getString("type")) {
                 case "ready":
                     walletPort = reply;
+                    // What Send feedback's email names: the model, never the name the person gave the device.
+                    toWallet(json("type", "about", "platform", "Android", "os", "Android " + Build.VERSION.RELEASE, "device", Build.MANUFACTURER + " " + Build.MODEL));
                     setup(msg.getBoolean("setup"));
                     fingerprint(null);
                     for (String m : queued) reply.postMessage(m);
@@ -460,6 +464,9 @@ public class MainActivity extends Activity {
                     break;
                 case "confirmed": // you closed a transaction's success screen
                     RatingPrompt.confirmed(this);
+                    break;
+                case "feedback":
+                    feedback(msg.getString("url"), msg.getString("subject"), msg.getString("body"), msg.getString("text"));
                     break;
             }
         } catch (JSONException ignored) {
@@ -633,15 +640,18 @@ public class MainActivity extends Activity {
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(address.getWindowToken(), 0);
     }
 
-    void open(String link) {
-        if (link.startsWith("mailto:")) {  // Send feedback: the mail app, or the address when there is none
-            try {
-                startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse(link)));
-            } catch (ActivityNotFoundException e) {
-                Toast.makeText(this, getString(R.string.write_to, "plainwallet@borodutch.com"), Toast.LENGTH_LONG).show();
-            }
-            return;
+    /** Send feedback: the mail app with the email filled in; with none, the email copied (not a secret), which the page says. */
+    void feedback(String url, String subject, String body, String text) {
+        if (!url.startsWith("mailto:")) return;
+        try {
+            startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse(url)).putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, body));
+        } catch (ActivityNotFoundException e) {
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Plain Wallet", text));
+            toWallet(json("type", "feedback-copied"));
         }
+    }
+
+    void open(String link) {
         if (link.contains("\\") || !web(Uri.parse(link))) return;
         browser.loadUrl(link);
         showWallet(false);

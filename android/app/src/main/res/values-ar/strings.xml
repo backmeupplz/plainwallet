@@ -9,5 +9,4 @@
     <string name="fingerprint_changed">تم تغيير بصمات الأصابع أو قفل الشاشة على هذا الجهاز، لذا تم إيقاف فتح القفل ببصمة الإصبع. افتح القفل باستخدام كلمة السر وأعد تشغيله من الإعدادات.</string>
     <string name="use_password">استخدام كلمة السر</string>
     <string name="secret_in_address_bar">يبدو أن هذه عبارة استرداد أو مفتاح خاص. لا تكتبها أبدًا في أي موقع ويب.</string>
-    <string name="write_to">راسلنا على %1$s</string>
 </resources>

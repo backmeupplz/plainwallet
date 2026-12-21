@@ -1,0 +1,1 @@
+Nieuwe knop Feedback op het startscherm: die opent een e-mail aan ons met de appversie en je systeem, zonder iets uit je wallet.

@@ -1,0 +1,1 @@
+A new Feedback button on the home screen opens an email to us with the app version and your system filled in, and nothing from your wallet.

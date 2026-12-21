@@ -1,0 +1,1 @@
+Nuevo botón «Comentarios» en la pantalla principal: abre un correo para nosotros con la versión de la app y tu sistema, sin nada de tu cartera.

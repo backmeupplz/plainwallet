@@ -9,5 +9,4 @@
     <string name="fingerprint_changed">Fingerprints or the screen lock on this device changed, so fingerprint unlock is off. Unlock with your password and turn it on again in Settings.</string>
     <string name="use_password">Use password</string>
     <string name="secret_in_address_bar">That looks like a seed phrase or private key. Never type it into a website.</string>
-    <string name="write_to">Write to %1$s</string>
 </resources>

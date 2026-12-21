@@ -1,0 +1,1 @@
+Nuovo pulsante «Feedback» nella schermata principale: apre un’email per noi con la versione dell’app e il tuo sistema, senza nulla del tuo wallet.
