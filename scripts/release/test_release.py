@@ -1,5 +1,8 @@
+import atexit
 import base64
 import hashlib
+import shutil
+import signal
 import subprocess
 from contextlib import redirect_stdout
 from urllib.parse import parse_qs, urlparse
@@ -17,8 +20,12 @@ import xml.etree.ElementTree as ET
 
 import submit
 
+for s in signal.SIGTERM, signal.SIGHUP:
+    signal.signal(s, signal.default_int_handler)  # like Ctrl-C, or atexit doesn't run
+
 # The stores in these tests never see the repo's real listings (test_listings.py covers them).
 submit.LISTINGS = submit.APPSTORE = Path(tempfile.mkdtemp())
+atexit.register(shutil.rmtree, submit.LISTINGS, ignore_errors=True)
 
 ROOT = Path(__file__).resolve().parents[2]
 

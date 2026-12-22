@@ -1,8 +1,11 @@
 """Store listings in every language (Play edit and App Store localizations) against fakes: no network or credentials."""
+import atexit
 import hashlib
 import io
 import json
 from pathlib import Path
+import shutil
+import signal
 import tempfile
 import unittest
 from urllib.parse import urlparse
@@ -13,8 +16,12 @@ from test_release import ENV, META, MemoryJournal
 from test_apple_apk_fdroid import FakeAppStore, run, META as APPLE_META
 
 
+for s in signal.SIGTERM, signal.SIGHUP:
+    signal.signal(s, signal.default_int_handler)  # like Ctrl-C, or atexit doesn't run
+
 def tree(files):
     root = Path(tempfile.mkdtemp())
+    atexit.register(shutil.rmtree, root, ignore_errors=True)
     for name, data in files.items():
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         (root / name).write_bytes(data if isinstance(data, bytes) else data.encode())

@@ -14,7 +14,7 @@
 #   appstore/screenshots/<locale>/mac/<n>.jpg                  Mac (2880x1800)
 #   fastlane/metadata/android/<Play code>/images/{phone,sevenInch,tenInch}Screenshots/<n>.jpg and featureGraphic.jpg
 # and prints a JSON report; exits 1 if any check fails or a raw shot is missing.
-import asyncio, base64, html, json, os, re, subprocess, sys, tempfile, time, urllib.request
+import asyncio, atexit, base64, html, json, os, re, shutil, signal, subprocess, sys, tempfile, time, urllib.request
 import websockets
 
 raw = os.path.abspath(sys.argv[1])
@@ -269,11 +269,23 @@ def jobs():
 
 
 port = 9900 + (os.getpid() % 50)
+STOP = signal.SIGINT, signal.SIGTERM, signal.SIGHUP
+def stop(*_):  # so a stopped run cleans up too, without a second signal cutting that short
+    for s in STOP: signal.signal(s, signal.SIG_IGN)
+    if 'chrome' in globals():
+        chrome.kill()
+        time.sleep(.3)  # its helpers write to the profile for a moment longer
+    for d in 'work', 'prof': shutil.rmtree(globals().get(d, ''), ignore_errors=True)
+    os._exit(1)  # sys.exit can get stuck in asyncio
+for s in STOP: signal.signal(s, stop)
 prof = tempfile.mkdtemp(prefix='shots-chrome-')
+atexit.register(shutil.rmtree, prof, ignore_errors=True)
 work = tempfile.mkdtemp(prefix='shots-frames-')
+atexit.register(shutil.rmtree, work, ignore_errors=True)
 chrome = subprocess.Popen([CHROME, '--headless=new', f'--remote-debugging-port={port}', f'--user-data-dir={prof}', '--use-mock-keychain',
                            '--no-first-run', '--remote-allow-origins=*', '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'],
-                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                          env={**os.environ, 'MAC_CHROMIUM_TMPDIR': prof})  # a killed Chrome leaves its temp dir
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 report, bad = [], 0
 
@@ -351,6 +363,8 @@ try:
     asyncio.run(main())
 finally:
     chrome.kill()
-json.dump(report, open(os.path.join(work, 'report.json'), 'w'), ensure_ascii=False, indent=1)
-print(json.dumps({'frames': len(report), 'failed': bad, 'report': os.path.join(work, 'report.json'), 'problems': [r for r in report if r['problems']][:20]}, ensure_ascii=False))
+    chrome.wait()  # so it can't write to its profile while that's deleted
+os.makedirs(raw, exist_ok=True)
+json.dump(report, open(os.path.join(raw, 'report.json'), 'w'), ensure_ascii=False, indent=1)
+print(json.dumps({'frames': len(report), 'failed': bad, 'report': os.path.join(raw, 'report.json'), 'problems': [r for r in report if r['problems']][:20]}, ensure_ascii=False))
 sys.exit(1 if bad else 0)
