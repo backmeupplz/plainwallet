@@ -1,0 +1,1 @@
+Só o extra do Firefox muda: na instalação, indica agora todos os tipos de dados que envia para fazer o que pede.

@@ -1,0 +1,1 @@
+Chỉ tiện ích Firefox thay đổi: khi cài đặt, tiện ích nay liệt kê mọi loại dữ liệu được gửi đi để làm điều bạn yêu cầu.

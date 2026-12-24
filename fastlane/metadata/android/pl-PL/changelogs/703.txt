@@ -1,0 +1,1 @@
+Zmienia się tylko dodatek do Firefoksa: przy instalacji podaje teraz wszystkie rodzaje danych, które wysyła, aby wykonać Twoje polecenia.

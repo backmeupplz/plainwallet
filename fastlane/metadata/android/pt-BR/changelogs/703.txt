@@ -1,0 +1,1 @@
+Só o complemento do Firefox muda: na instalação, ele agora lista todos os tipos de dados que envia para fazer o que você pede.

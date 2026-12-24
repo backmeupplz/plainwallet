@@ -7,6 +7,7 @@ import plistlib
 import re
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 
@@ -43,6 +44,27 @@ def archive(directory, target):
                 info.compress_type = zipfile.ZIP_DEFLATED
                 info.external_attr = 0o100644 << 16
                 z.writestr(info, p.read_bytes())
+
+
+# AMO's source archive: what the Firefox build reads, its license and the build instructions, nothing else. Reviewers
+# refuse an add-on over hidden or unused files (0.7.2 sent the whole repository, 1,647 files with every store's screenshots).
+FIREFOX_SOURCES = ("LICENSE", "README.md", "assets", "entrypoints", "lib", "locales", "package-lock.json", "package.json", "public", "tsconfig.json", "wxt.config.ts", ":(exclude)entrypoints/android*")
+
+
+def files(directory):
+    return {p.relative_to(directory).as_posix(): p.read_bytes() for p in Path(directory).rglob("*") if p.is_file()}
+
+
+def firefox_source(sha, target):
+    """Packs the sources and builds the add-on from them alone, the way AMO_REVIEWER_NOTES (submit.py) says. Returns its files."""
+    subprocess.run(["git", "archive", "--format=zip", "--output=" + str(target), sha, "--", *FIREFOX_SOURCES], check=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        with zipfile.ZipFile(target) as z:
+            require(not any(part.startswith(".") for name in z.namelist() for part in name.split("/")), "Hidden file in the Firefox sources")
+            z.extractall(tmp)
+        for command in (["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"], ["npm", "exec", "--", "wxt", "build", "-b", "firefox", "--mv3"]):
+            subprocess.run(command, cwd=tmp, check=True)
+        return files(Path(tmp) / ".output/firefox-mv3")
 
 
 def proto_fields(data):
@@ -124,6 +146,10 @@ def apple(meta):
 def main():
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     package = json.loads(Path("package.json").read_text())
+    if sys.argv[1:] == ["firefox-source"]: # pull requests and main: the Firefox build, from the sources AMO gets
+        with tempfile.TemporaryDirectory() as tmp:
+            built = firefox_source(sha, Path(tmp) / "firefox-source.zip")
+        return validate_manifest(json.loads(built["manifest.json"]), package["version"], "firefox")
     if os.environ["GITHUB_EVENT_NAME"] == "release":
         event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
         require(sha == os.environ["GITHUB_SHA"], "Checkout differs from event commit")
@@ -141,7 +167,7 @@ def main():
         directory = Path(".output") / (browser + "-mv3")
         validate_manifest(json.loads((directory / "manifest.json").read_text()), meta["version"], browser)
         archive(directory, out / (browser + ".zip"))
-    subprocess.run(["git", "archive", "--format=zip", "--output=" + str(out / "firefox-source.zip"), sha], check=True)
+    require(firefox_source(sha, out / "firefox-source.zip") == files(".output/firefox-mv3"), "The Firefox sources don't rebuild the submitted add-on byte for byte")
     aab = Path("android/app/build/outputs/bundle/playRelease/app-play-release.aab")
     require(aab.is_file(), "Unsigned release AAB missing")
     gradle = Path("android/app/build.gradle.kts").read_text()

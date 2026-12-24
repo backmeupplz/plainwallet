@@ -1,0 +1,1 @@
+Yalnızca Firefox eklentisi değişti: kurulumda artık istediğinizi yapmak için gönderdiği tüm veri türlerini listeliyor.

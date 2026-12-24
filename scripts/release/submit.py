@@ -298,15 +298,21 @@ def amo_token(env):
 
 
 # AMO's "Notes to Reviewers": how to rebuild the submitted zip from the attached source (also in README.md)
-AMO_REVIEWER_NOTES = """Source code: the attached source archive is `git archive` of the release commit, with the build instructions in README.md ("Rebuilding the Firefox add-on").
+AMO_REVIEWER_NOTES = """Source code: the attached archive holds only what the Firefox build reads, its license and README.md, whose "Rebuilding the Firefox add-on" section has these same instructions. It leaves out the rest of the public repository (the Android, iOS and Mac apps, tests, website and store screenshots).
 
 Build (Linux, macOS or Windows; built and released on Ubuntu 24.04 with Node.js 26.8.2 and the npm that ships with it):
 1. Unpack the source archive and open a terminal in it.
-2. npm ci (installs the exact versions pinned in package-lock.json from the npm registry; no install scripts run)
+2. npm ci --ignore-scripts (installs the exact versions pinned in package-lock.json from the npm registry; no install script is needed)
 3. npm exec -- wxt build -b firefox --mv3
 4. The add-on is the contents of .output/firefox-mv3/ (manifest.json at its root), file for file the same as the submitted zip.
 
-The JavaScript is bundled by WXT (Vite) from the TypeScript in entrypoints/ and lib/; nothing in the repository is minified or prebuilt."""
+The JavaScript is bundled by WXT (Vite) from the TypeScript in entrypoints/ and lib/; nothing in the archive is minified or prebuilt.
+
+Data: nothing is sent to the developer. The manifest declares three types:
+- financialAndPaymentInfo: the user's addresses and transactions go to the RPC endpoint of the network they selected (lib/chain.ts), and a site they connect gets the connected address and the signatures and transaction hashes they approve.
+- websiteContent: a site the user connected can ask the wallet to read the blockchain or broadcast a transaction; that request goes to the same RPC endpoint (the end of handle() in entrypoints/background.ts).
+- browsingActivity: the hostname and page title of the site asking for a signature or transaction, sent with what it asks to sign.
+The last goes only to Jev (api.typesafe.ai, lib/jev.ts), an optional scam check in the approval window that is off until the user enters their own API key in Settings. With it on, the addresses and function involved are also looked up on Blockscout and Sourcify (lib/lookup.ts)."""
 
 
 def firefox(meta, env, journal, api=request, pause=time.sleep):

@@ -1,0 +1,1 @@
+Alleen de Firefox-add-on verandert: bij de installatie toont die nu alle soorten gegevens die hij verstuurt om te doen wat je vraagt.

@@ -1,0 +1,1 @@
+Cambia solo il componente aggiuntivo per Firefox: all’installazione ora elenca tutti i tipi di dati che invia per fare ciò che chiedi.

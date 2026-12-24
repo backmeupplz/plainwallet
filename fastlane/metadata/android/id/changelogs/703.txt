@@ -1,0 +1,1 @@
+Hanya add-on Firefox yang berubah: saat dipasang, kini tercantum semua jenis data yang dikirimnya untuk menjalankan permintaan Anda.

@@ -1,0 +1,1 @@
+Bara Firefox-tillägget ändras: vid installationen visar det nu alla typer av data som det skickar för att göra det du ber om.

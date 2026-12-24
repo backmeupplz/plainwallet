@@ -1,0 +1,1 @@
+Seul le module Firefox change : à l’installation, il indique désormais tous les types de données qu’il envoie pour faire ce que vous demandez.

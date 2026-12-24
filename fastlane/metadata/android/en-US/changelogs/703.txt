@@ -1,0 +1,1 @@
+Only the Firefox add-on changes: on install, it now lists every kind of data it sends to do what you ask.

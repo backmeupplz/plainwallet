@@ -71,14 +71,14 @@ The build is unsigned, so either load it temporarily from `about:debugging` (rem
 
 #### Rebuilding the Firefox add-on (for Firefox Add-ons reviewers)
 
-The source archive attached to each Firefox Add-ons version is `git archive` of the release commit. Releases are built on Ubuntu 24.04 with Node.js 26.8.2 and the npm that ships with it; from the unpacked archive:
+The source archive attached to each Firefox Add-ons version holds only what this build reads, plus the license and this README, from the release commit (`FIREFOX_SOURCES` in `scripts/release/build.py`); other sections here describe files that are only in the [full repository](https://github.com/backmeupplz/plainwallet). Releases are built on Ubuntu 24.04 with Node.js 26.8.2 and the npm that ships with it; from the unpacked archive:
 
 ```sh
-npm ci                                   # exact versions from package-lock.json, no install scripts
+npm ci --ignore-scripts                  # exact versions from package-lock.json; no install script is needed
 npm exec -- wxt build -b firefox --mv3   # → .output/firefox-mv3/
 ```
 
-`.output/firefox-mv3/` is, file for file, the submitted add-on (its `manifest.json` at the zip root). WXT (Vite) bundles it from the TypeScript in `entrypoints/` and `lib/`; nothing in the repository is minified or prebuilt.
+`.output/firefox-mv3/` is, file for file, the submitted add-on (its `manifest.json` at the zip root). WXT (Vite) bundles it from the TypeScript in `entrypoints/` and `lib/`; nothing in the archive is minified or prebuilt.
 
 ### Safari and the Mac app
 

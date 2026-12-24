@@ -1,0 +1,1 @@
+Nur das Firefox-Add-on ändert sich: Bei der Installation nennt es jetzt alle Arten von Daten, die es sendet, um Ihre Aufträge auszuführen.

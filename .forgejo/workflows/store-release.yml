@@ -140,7 +140,7 @@ jobs:
           lane js-tests npm test
           for t in scripts/release/test_*.py; do lane "${t##*/}" python3 -m unittest discover -s scripts/release -p "${t##*/}"; done
           lane chrome npm run build
-          lane firefox npm exec -- wxt build -b firefox --mv3
+          lane firefox python3 scripts/release/build.py firefox-source # from the sources AMO gets
           lane android-page npm run build:android
           lane types npm exec -- tsc --noEmit
           # The daemon outlives the job on the Mac (warm: ~3 s instead of ~25 s), but not for hours. Without file system
