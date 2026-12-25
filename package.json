@@ -1,7 +1,7 @@
 {
   "name": "plainwallet",
-  "version": "0.7.3",
-  "versionCode": 703,
+  "version": "0.7.4",
+  "versionCode": 704,
   "description": "A very minimal EVM wallet Chrome extension",
   "license": "MIT",
   "private": true,

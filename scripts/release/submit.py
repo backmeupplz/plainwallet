@@ -312,7 +312,7 @@ Data: nothing is sent to the developer. The manifest declares three types:
 - financialAndPaymentInfo: the user's addresses and transactions go to the RPC endpoint of the network they selected (lib/chain.ts), and a site they connect gets the connected address and the signatures and transaction hashes they approve.
 - websiteContent: a site the user connected can ask the wallet to read the blockchain or broadcast a transaction; that request goes to the same RPC endpoint (the end of handle() in entrypoints/background.ts).
 - browsingActivity: the hostname and page title of the site asking for a signature or transaction, sent with what it asks to sign.
-The last goes only to Jev (api.typesafe.ai, lib/jev.ts), an optional scam check in the approval window that is off until the user enters their own API key in Settings. With it on, the addresses and function involved are also looked up on Blockscout and Sourcify (lib/lookup.ts)."""
+The last goes only to Jev (api.typesafe.ai, lib/jev.ts), an optional scam check in the approval window that is off until the user enters their own typesafe.ai API key in Settings; everything else works without one. With the check on, the transactions they review, their own sends included, also go to Jev, and the addresses and function involved are looked up on Blockscout and Sourcify (lib/lookup.ts). The key is sent only to Jev, to authorize these requests; the wallet has no sign-in, so authenticationInfo is not declared."""
 
 
 def firefox(meta, env, journal, api=request, pause=time.sleep):

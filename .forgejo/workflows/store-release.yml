@@ -91,7 +91,7 @@ jobs:
         with:
           path: |
             /opt/hostedtoolcache/node
-            /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk
+            /opt/hostedtoolcache/Java_Zulu_jdk
             /root/.android/sdk/*
             !/root/.android/sdk/cmdline-tools
             /root/.gradle/wrapper/dists/*/*/*
@@ -106,7 +106,7 @@ jobs:
       - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         if: runner.os == 'Linux'
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: '21'
       # A restored SDK has its licenses, platform and build tools (Gradle installs those it misses), so it needs no sdkmanager.
       - id: sdk
@@ -309,7 +309,7 @@ jobs:
       - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         if: matrix.store == 'play' || matrix.store == 'apk'
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: '21'
       - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
         if: matrix.store == 'apk'
