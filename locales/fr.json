@@ -390,5 +390,7 @@
   "Sent": "Envoyée",
   "Cancel: a transfer of nothing to yourself at the same nonce, for a higher fee. If it is included first, the original never happens.": "Annuler : un transfert de rien vers vous-même avec le même nonce, avec des frais plus élevés. Si elle est incluse en premier, l’originale n’a jamais lieu.",
   "Speed up: the same transaction again at its nonce, for a higher fee. Whichever one is included first counts.": "Accélérer : la même transaction à nouveau avec son nonce, avec des frais plus élevés. C’est celle incluse en premier qui compte.",
-  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Ce portefeuille n’a encore rien envoyé. Les transactions qu’il enverra désormais apparaissent ici, conservées uniquement sur cet appareil."
+  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Ce portefeuille n’a encore rien envoyé. Les transactions qu’il enverra désormais apparaissent ici, conservées uniquement sur cet appareil.",
+  "Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.": "Une autre transaction de ce compte attend déjà avec le nonce {nonce}. Abandonnez celle-ci et envoyez-la à nouveau.",
+  "The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again.": "Le réseau n’a pas confirmé avoir reçu cette transaction : elle a peut-être été envoyée, ou peut-être pas. Consultez Transactions avant de l’envoyer à nouveau."
 }

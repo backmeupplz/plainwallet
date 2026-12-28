@@ -1,0 +1,1 @@
+Bezpieczniejsze wysyłanie: utrata połączenia nie prowadzi już tak łatwo do podwójnej płatności, a jeśli wcześniejsza transakcja może nadal czekać, portfel pyta, zanim ją zastąpi.

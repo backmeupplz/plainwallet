@@ -1,0 +1,1 @@
+Daha güvenli gönderim: kopan bir bağlantı artık kolayca iki kez ödemeye yol açmıyor; önceki bir işlem hâlâ bekliyor olabilirse cüzdan onun yerine geçmeden önce soruyor.

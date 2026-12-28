@@ -1,0 +1,1 @@
+Sichereres Senden: Eine abgebrochene Verbindung führt nicht mehr so leicht zu einer doppelten Zahlung, und wenn eine frühere Transaktion noch warten könnte, fragt die Wallet, bevor sie sie ersetzt.

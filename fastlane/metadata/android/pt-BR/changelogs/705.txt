@@ -1,0 +1,1 @@
+Envios mais seguros: uma conexão perdida não leva mais tão facilmente a pagar duas vezes e, se uma transação anterior ainda puder estar aguardando, a carteira pergunta antes de substituí-la.

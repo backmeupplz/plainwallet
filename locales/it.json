@@ -390,5 +390,7 @@
   "Sent": "Inviata",
   "Cancel: a transfer of nothing to yourself at the same nonce, for a higher fee. If it is included first, the original never happens.": "Annulla: un trasferimento di nulla a te stesso con lo stesso nonce, con una commissione più alta. Se viene inclusa per prima, l’originale non avviene mai.",
   "Speed up: the same transaction again at its nonce, for a higher fee. Whichever one is included first counts.": "Accelera: la stessa transazione di nuovo con il suo nonce, con una commissione più alta. Conta quella inclusa per prima.",
-  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Questo wallet non ha ancora inviato nulla. Le transazioni che invierà da ora in poi compaiono qui, conservate solo su questo dispositivo."
+  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Questo wallet non ha ancora inviato nulla. Le transazioni che invierà da ora in poi compaiono qui, conservate solo su questo dispositivo.",
+  "Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.": "Un’altra transazione di questo account è già in attesa con il nonce {nonce}. Scarta questa e inviala di nuovo.",
+  "The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again.": "La rete non ha confermato di aver ricevuto questa transazione: potrebbe essere stata inviata oppure no. Controlla Transazioni prima di inviarla di nuovo."
 }

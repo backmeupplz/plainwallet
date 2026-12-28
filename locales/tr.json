@@ -411,5 +411,7 @@
   "Sent": "Gönderildi",
   "Cancel: a transfer of nothing to yourself at the same nonce, for a higher fee. If it is included first, the original never happens.": "İptal: aynı nonce ile kendine sıfır tutarlı bir transfer, daha yüksek bir ücretle. Önce bu dahil edilirse asıl işlem hiç gerçekleşmez.",
   "Speed up: the same transaction again at its nonce, for a higher fee. Whichever one is included first counts.": "Hızlandır: aynı işlem aynı nonce ile yeniden, daha yüksek bir ücretle. Hangisi önce dahil edilirse o geçerli olur.",
-  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Bu cüzdan henüz bir şey göndermedi. Bundan sonra gönderdiği işlemler burada görünür ve yalnızca bu cihazda saklanır."
+  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Bu cüzdan henüz bir şey göndermedi. Bundan sonra gönderdiği işlemler burada görünür ve yalnızca bu cihazda saklanır.",
+  "Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.": "Bu hesaptan başka bir işlem zaten {nonce} nonce değeriyle bekliyor. Bunu silip yeniden gönderin.",
+  "The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again.": "Ağ bu işlemi aldığını doğrulamadı: gönderilmiş de olabilir, gönderilmemiş de. Yeniden göndermeden önce İşlemler bölümüne bakın."
 }

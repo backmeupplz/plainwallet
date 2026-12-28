@@ -390,5 +390,7 @@
   "Sent": "送出時間",
   "Cancel: a transfer of nothing to yourself at the same nonce, for a higher fee. If it is included first, the original never happens.": "取消：以相同的 nonce 向自己轉帳 0，並支付更高的手續費。如果它先被打包，原交易就永遠不會執行。",
   "Speed up: the same transaction again at its nonce, for a higher fee. Whichever one is included first counts.": "加速：以相同的 nonce 再次送出同一筆交易，並支付更高的手續費。先被打包的那筆生效。",
-  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "此錢包還沒有送出任何交易。從現在起送出的交易會顯示在這裡，只保存在這台裝置上。"
+  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "此錢包還沒有送出任何交易。從現在起送出的交易會顯示在這裡，只保存在這台裝置上。",
+  "Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.": "此帳戶的另一筆交易已在以 nonce {nonce} 等待中。請捨棄這筆交易並重新傳送。",
+  "The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again.": "網路尚未確認收到這筆交易：它可能已傳送，也可能沒有。再次傳送之前，請先查看「交易」。"
 }

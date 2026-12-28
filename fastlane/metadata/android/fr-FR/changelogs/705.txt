@@ -1,0 +1,1 @@
+Envois plus sûrs : une connexion perdue ne risque plus aussi facilement de vous faire payer deux fois, et si une transaction précédente est peut-être encore en attente, le portefeuille demande avant de la remplacer.

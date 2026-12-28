@@ -390,5 +390,7 @@
   "Sent": "أُرسلت",
   "Cancel: a transfer of nothing to yourself at the same nonce, for a higher fee. If it is included first, the original never happens.": "إلغاء: تحويل لا شيء إلى نفسك بنفس الـ nonce، برسوم أعلى. إذا أُدرج أولًا فلن تحدث المعاملة الأصلية أبدًا.",
   "Speed up: the same transaction again at its nonce, for a higher fee. Whichever one is included first counts.": "تسريع: المعاملة نفسها مرة أخرى بنفس الـ nonce، برسوم أعلى. أيهما يُدرج أولًا هو الذي يُحتسب.",
-  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "لم تُرسل هذه المحفظة شيئًا بعد. ستظهر هنا المعاملات التي ترسلها من الآن فصاعدًا، محفوظة على هذا الجهاز فقط."
+  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "لم تُرسل هذه المحفظة شيئًا بعد. ستظهر هنا المعاملات التي ترسلها من الآن فصاعدًا، محفوظة على هذا الجهاز فقط.",
+  "Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.": "معاملة أخرى من هذا الحساب تنتظر بالفعل عند الـ nonce {nonce}. تجاهل هذه وأرسلها من جديد.",
+  "The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again.": "لم تؤكد الشبكة أنها استلمت هذه المعاملة: ربما أُرسلت وربما لم تُرسل. راجع «المعاملات» قبل أن ترسلها مرة أخرى."
 }

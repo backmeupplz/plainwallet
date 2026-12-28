@@ -1,0 +1,1 @@
+Invii più sicuri: una connessione persa non porta più facilmente a pagare due volte e, se una transazione precedente potrebbe essere ancora in attesa, il wallet chiede prima di sostituirla.

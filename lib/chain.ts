@@ -1,11 +1,11 @@
 // Talking to a network's RPC. Shared by the background (dapp requests) and the popup (balances, sending).
-import { createWalletClient, defineChain, erc20Abi, ethAddress, formatUnits, http, keccak256, parseTransaction, recoverTransactionAddress, type BaseError, type LocalAccount, type TransactionSerializable } from 'viem'
-import { estimateFeesPerGas, estimateGas, getBalance, getChainId, getTransactionCount, getTransactionReceipt, multicall, readContract, simulateCalls, waitForTransactionReceipt } from 'viem/actions'
+import { BaseError, createWalletClient, defineChain, erc20Abi, ethAddress, formatUnits, http, HttpRequestError, keccak256, parseTransaction, recoverTransactionAddress, RpcRequestError, TransactionNotFoundError, type LocalAccount, type TransactionSerializable } from 'viem'
+import { estimateFeesPerGas, estimateGas, getBalance, getChainId, getTransaction, getTransactionCount, getTransactionReceipt, multicall, readContract, simulateCalls, waitForTransactionReceipt } from 'viem/actions'
 import { estimateL1Fee } from 'viem/op-stack'
 import { browser } from 'wxt/browser'
 import { clean, parseAddress } from './describe'
 import { problem, t } from './i18n.ts'
-import { keepSent, type Network, type Sent, type Token } from './store'
+import { dropSent, keepSent, sentTxs, settleSent, type Network, type Sent, type Token } from './store'
 
 // An RPC may not redirect: a dapp-supplied https URL could otherwise bounce the extension's requests (sent with its
 // own host permissions) to a device on the user's network.
@@ -41,24 +41,86 @@ export async function prepare(network: Network, from: `0x${string}`, tx: { to?: 
 }
 
 type Prepared = Awaited<ReturnType<typeof prepare>>['request']
-/** What gets signed. `fresh`: only the nonce is refreshed after the click (it isn't shown and can't redirect funds):
- * requests queued together were all prepared at the same nonce. */
-export async function unsigned(network: Network, from: `0x${string}`, request: Prepared, fresh = true) {
-  const nonce = fresh ? await getTransactionCount(client(network), { address: from, blockTag: 'pending' }) : request.nonce
+/** What gets signed. */
+export function unsigned(request: Prepared, nonce = request.nonce) {
   const { account: _, from: __, ...tx } = { ...request, nonce }
   return tx as TransactionSerializable
 }
 
-/** `site`: the origin that asked, for the wallet's list of sent transactions; none for the wallet's own sends. */
-export async function send(network: Network, account: LocalAccount, request: Prepared, site?: string) {
-  return broadcast(network, await account.signTransaction(await unsigned(network, account.address, request)), site)
+const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+const recent = ({ at }: Sent) => Date.now() - at < 600_000
+/** Transactions from this account the wallet knows no outcome of, by nonce (a speed-up shares its original's), and
+ * `used`: the highest nonce of those recently included, which a lagging RPC may not count yet. */
+async function ownWaiting(network: Network, from: `0x${string}`, since: number) {
+  const own = new Map<number, Sent[]>()
+  let used = -1
+  for (const entry of await sentTxs().catch(() => [])) try {
+    const { raw, done } = entry
+    const tx = parseTransaction(raw), at = tx.nonce ?? 0
+    if ((done && !recent(entry)) || tx.chainId !== network.id || at < since || await recoverTransactionAddress({ serializedTransaction: raw as any }) !== from) continue
+    if (done) used = Math.max(used, at)
+    else own.set(at, [...(own.get(at) ?? []), entry])
+  } catch {} // only something else writing to storage gets one here
+  return { own, used }
+}
+/** Whether the network has any of these; 'unknown' when it couldn't say (an outage, a rate limit). */
+async function lookup(network: Network, raws: `0x${string}`[]): Promise<'there' | 'absent' | 'unknown'> {
+  const found = await Promise.all(raws.map((raw) => getTransaction(client(network), { hash: keccak256(raw) })
+    .then(() => 'there' as const, (e) => (e instanceof TransactionNotFoundError ? 'absent' : 'unknown'))))
+  return found.includes('there') ? 'there' : found.includes('unknown') ? 'unknown' : 'absent'
+}
+
+/** The nonce after everything known to wait. The RPC's count alone can lag behind, or leave out waiting transactions,
+ * so the wallet's own list may raise it. The list only ever adds to what the RPC says: it may lack transactions (sent
+ * by another device with the same seed, before a reset, or past the last 100) and hold ones the network dropped. */
+export async function nextNonce(network: Network, from: `0x${string}`) {
+  const count = () => getTransactionCount(client(network), { address: from, blockTag: 'pending' })
+  let nonce = await count()
+  const { own, used } = await ownWaiting(network, from, nonce)
+  const last = Math.max(used, ...own.keys())
+  for (let tries = 0; ; tries++) {
+    while (own.has(nonce) && await lookup(network, own.get(nonce)!.map((x) => x.raw)) === 'there') nonce++
+    if (nonce > last) return nonce
+    if (tries === 3) break
+    await sleep(1000) // a node catches up within seconds
+    nonce = Math.max(nonce, await count())
+  }
+  // One of ours should be waiting here and the network doesn't show it. It may still be included, so taking its place is
+  // for the user to decide, as when a node refuses for the same reason (feeRefusal).
+  if (own.has(nonce)) throw Object.assign(new Error(`replacement transaction underpriced: an earlier transaction may still be waiting at nonce ${nonce}`), { nonce })
+  return nonce // a gap: nothing of ours is at this nonce, so the RPC's count is the best there is
+}
+
+/** `site`: the origin that asked, for the wallet's list of sent transactions; none for the wallet's own sends.
+ * `prepared.replaces`: the nonce of the waiting transaction the user agreed to replace, kept so that only one of the
+ * two can ever be included. One at a time per account (the popup and the background share the lock): two approved
+ * together would otherwise get the same nonce. */
+export const send = (network: Network, account: LocalAccount, { request, replaces }: { request: Prepared; replaces?: number }, site?: string) =>
+  navigator.locks.request(`send ${network.id} ${account.address}`, async () => {
+    const nonce = replaces ?? await nextNonce(network, account.address)
+    const signed = await account.signTransaction(unsigned(request, nonce))
+    return broadcast(network, signed, site).catch((e) => { throw Object.assign(e as Error, { nonce }) })
+  })
+
+/** What a watch-only account's other device signed. Its nonce was fixed when it was exported, so another one may have
+ * been sent at it since (one exported before the other was broadcast): that one isn't replaced without a word, unless
+ * you agreed to (`replaces`) or the network has forgotten it. */
+export async function sendSigned(network: Network, signed: `0x${string}`, { site, replaces }: { site?: string; replaces?: boolean } = {}) {
+  const from = await recoverTransactionAddress({ serializedTransaction: signed as any }), nonce = parseTransaction(signed).nonce ?? 0
+  return navigator.locks.request(`send ${network.id} ${from}`, async () => {
+    const others = replaces ? [] : ((await ownWaiting(network, from, nonce)).own.get(nonce) ?? []).filter((x) => x.raw !== signed)
+    if (others.some(recent) || await lookup(network, others.map((x) => x.raw)) !== 'absent')
+      throw problem('Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.', { nonce })
+    return broadcast(network, signed, site)
+  })
 }
 
 /** Why a node refused a transaction for its fee, if it did: 'replace' when one already waits at its nonce (an RPC may
  * not even list that one as pending), 'fees' when the network now charges more than it offers. */
 export function feeRefusal(e: unknown): 'replace' | 'fees' | undefined {
-  const text = `${(e as BaseError)?.details ?? ''} ${(e as Error)?.message ?? ''}`
-  if (/replacement transaction underpriced|replacement fee too low/i.test(text)) return 'replace'
+  const text = saying(e)
+  if (/replacement transaction underpriced|replacement fee too low|could not replace existing/i.test(text)) return 'replace'
   if (/max fee per gas less than block base fee|fee cap less than block base fee|transaction underpriced|fee too low/i.test(text)) return 'fees'
 }
 
@@ -75,23 +137,63 @@ export function raise({ request, fee }: { request: Prepared; fee: bigint }, now:
   return { request: next, fee: fee + request.gas * (per(next) - per(request)) }
 }
 
-/** Asked for again before it's signed, like any fee. */
-export async function refee(network: Network, prepared: { request: Prepared; fee: bigint }, replace: boolean) {
+/** Asked for again before it's signed, like any fee. `replaces`: the nonce of the waiting transaction it takes the place of. */
+export async function refee<P extends { request: Prepared; fee: bigint; replaces?: number }>(network: Network, prepared: P, replaces?: number) {
   const now = await estimateFeesPerGas(client(network), { type: prepared.request.maxFeePerGas != null ? 'eip1559' : 'legacy' })
-  return raise(prepared, now, replace)
+  return { ...raise(prepared, now, replaces != null), replaces: replaces ?? prepared.replaces }
 }
 
+/** The nonce a transaction was refused at, when one already waits there. */
+export const refusedAt = (e: unknown) => (feeRefusal(e) === 'replace' ? (e as { nonce?: number }).nonce : undefined)
+
+const saying = (e: unknown) => `${(e as BaseError)?.details ?? ''} ${(e as Error)?.message ?? ''}`
+/** What a node's answer to a transaction means. Only a refusal it clearly names is one: a timeout or an outage can also
+ * come as a JSON-RPC error, after the node took the transaction. 'limited': turned away before anyone looked at it. */
+export function verdict(e: unknown): 'known' | 'refused' | 'limited' | 'unclear' {
+  const find = <T>(type: new (...args: any[]) => T) => (e instanceof BaseError ? e.walk((x) => x instanceof type) : null) as T | null
+  const rpc = find(RpcRequestError), status = find(HttpRequestError)?.status ?? 0
+  const text = rpc ? `${rpc.details} ${rpc.message}`.replace(/URL: .*|Request body: .*/g, '') : ''
+  if (/already known|\bknown transaction|already imported/i.test(text)) return 'known'
+  if (/nonce ?too|insufficient ?funds|underpriced|less than block base fee|intrinsic ?gas|fee[ _]?too[ _]?low|could not replace|tries to replace|already reserved|initcode|replacement ?not ?allowed|pool is full|account limit exceeded|transaction limit reached|not an eoa|replay-protected/i.test(text)) return 'refused'
+  if (status === 429 || [429, -32005, -32007].includes(rpc?.code ?? 0) || /rate.?limit|too many request/i.test(text)) return 'limited'
+  if ([400, 401, 403, 404, 405, 413].includes(status)) return 'refused'
+  if (!rpc || /time.?out|timed.?out|deadline|upstream|unavailable|gateway|overload|try again|internal/i.test(text)) return 'unclear'
+  return [3, -32003, -32004, -32600, -32601, -32602, -32700].includes(rpc.code)
+    || /nonce|insufficient|underpriced|\bfees?\b|\bgas\b|revert|invalid (sender|signature|chain|transaction|tx|argument|param|input|opcode)|\brlp\b|chain.?id|oversized|reject|denied|not (allowed|supported|permitted)|exceeds/i.test(text) ? 'refused' : 'unclear'
+}
+
+/** `unsure`: what the RPC last said, when nothing it said settles whether the network got the transaction. */
+export type Outcome = { hash: `0x${string}`; unsure?: string }
+
 /** A signed transaction names its chain itself: an RPC serving another one refuses it. Every transaction the wallet
- * sends goes through here, and lands in its list of sent transactions (store.ts). */
-export async function broadcast(network: Network, signed: `0x${string}`, site?: string) {
-  const hash = await client(network).sendRawTransaction({ serializedTransaction: signed as any }).catch((e) => {
-    // The node already holds these exact bytes (an earlier try at the same nonce and fees signs identically): it's
-    // submitted, just not included yet, so it gets its hash like any other, and can be sped up from the list.
-    if (/already known|known transaction|already imported/i.test(`${(e as BaseError)?.details ?? ''} ${(e as Error)?.message ?? ''}`)) return keccak256(signed)
-    throw e
-  })
-  await keepSent({ raw: signed, network: network.name, ...(site && { site }), at: Date.now() }).catch(() => {}) // it's out either way
-  return hash
+ * sends goes through here, and lands in its list of sent transactions (store.ts) before it goes out: the popup may
+ * close halfway. Without a clear answer the node may have it, and signing again would pay twice: the same bytes are
+ * sent again, then looked up, and it stays in the list either way (as pending, to speed up or cancel). */
+export async function broadcast(network: Network, signed: `0x${string}`, site?: string): Promise<Outcome> {
+  const hash = keccak256(signed)
+  const listed = (await sentTxs().catch(() => [])).some((x) => x.raw === signed)
+  await keepSent({ raw: signed, network: network.name, ...(site && { site }), at: Date.now() }).catch(() => {})
+  let last: unknown, lost = false
+  for (let tries = 1; tries <= 3; tries++) {
+    if (tries > 1) await sleep(1000)
+    try {
+      await client(network).sendRawTransaction({ serializedTransaction: signed as any })
+      return { hash }
+    } catch (e) {
+      // 'known': the node already holds these exact bytes (an earlier try signs identically), just not included yet.
+      const answer = verdict(e)
+      if (answer === 'known') return { hash }
+      last = e
+      if (answer === 'unclear') lost = true
+      if (answer === 'refused') break
+    }
+  }
+  // A refusal ("nonce too low") may only mean that an earlier try made it: ours, or one by something between here and the
+  // node. So nothing is given up on before looking for it.
+  if (await Promise.race([lookup(network, [signed]), sleep(5000)]) === 'there') return { hash }
+  if (lost) return { hash, unsure: clean((last as BaseError)?.details || saying(last), 160) }
+  if (!listed) await dropSent(signed).catch(() => {})
+  throw last
 }
 
 /** Where a sent transaction stands: its receipt, or without one, whether its nonce is taken (by a replacement, or by
@@ -117,14 +219,18 @@ export async function replacement(network: Network, raw: `0x${string}`, cancel: 
     // the gas a plain transfer takes, asked rather than assumed: some chains (Arbitrum) count more than 21000
     ? { ...tx, to: from, value: 0n, data: undefined, accessList: undefined, authorizationList: undefined, gas: await estimateGas(client(network), { account: from, to: from, value: 0n }) }
     : tx
-  const prepared = await refee(network, { request: request as Prepared, fee: request.gas! * (request.maxFeePerGas ?? request.gasPrice ?? 0n) }, true)
+  const prepared = await refee(network, { request: request as Prepared, fee: request.gas! * (request.maxFeePerGas ?? request.gasPrice ?? 0n) }, request.nonce ?? 0)
   return { from, ...prepared, request: prepared.request as TransactionSerializable }
 }
 
-/** Resolves with the receipt once `hash` is in a block. Open wallet views then refetch balances, instead of polling. */
+/** Resolves with the receipt once `hash` is in a block, or the receipt of the transaction that replaced it. Open wallet views then refetch balances, instead of polling. */
 export async function mined(network: Network, hash: `0x${string}`) {
   const receipt = await waitForTransactionReceipt(client(network), { hash, timeout: 600_000 })
   await browser.storage.session.set({ mined: hash })
+  // No longer waiting, so nextNonce doesn't ask about it. When another transaction took its place, viem answers with
+  // that one's receipt.
+  const sent = (await sentTxs()).find((x) => keccak256(x.raw) === hash)
+  if (sent) await settleSent(sent.raw, receipt.transactionHash !== hash ? 'replaced' : receipt.status === 'success' ? 'confirmed' : 'failed')
   return receipt
 }
 

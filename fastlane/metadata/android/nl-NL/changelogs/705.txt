@@ -1,0 +1,1 @@
+Veiliger verzenden: door een verbroken verbinding betaal je niet meer zo makkelijk dubbel, en als een eerdere transactie misschien nog wacht, vraagt de wallet het voordat die wordt vervangen.

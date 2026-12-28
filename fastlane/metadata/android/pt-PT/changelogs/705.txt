@@ -1,0 +1,1 @@
+Envios mais seguros: uma ligação perdida já não leva tão facilmente a pagar duas vezes e, se uma transação anterior ainda puder estar à espera, a carteira pergunta antes de a substituir.

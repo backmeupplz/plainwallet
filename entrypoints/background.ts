@@ -1,5 +1,5 @@
 import { formatEther, hexToString, serializeTransaction, toHex } from 'viem'
-import { broadcast, feeRefusal, mined, noRedirect, prepare, refee, send, tokenInfo, unsigned } from '@/lib/chain'
+import { feeRefusal, mined, nextNonce, noRedirect, prepare, refee, refusedAt, send, sendSigned, tokenInfo, unsigned, type Outcome } from '@/lib/chain'
 import { callSummary, clean, foreignSignIn, publicRpc, signedView } from '@/lib/describe'
 import { msg, t, type Msg } from '@/lib/i18n'
 import { checkResponse, requestText, type OfflineRequest } from '@/lib/offline'
@@ -166,26 +166,29 @@ async function handle(origin: string, method: unknown, rawParams: unknown, title
       // wallet's own token list where it has the token, otherwise from the RPC.
       const listed = s.tokens[network.id]?.find((t) => t.address.toLowerCase() === request.to?.toLowerCase())
       const summary = callSummary(request.data, listed ?? (request.to ? await tokenInfo(network, request.to).catch(() => undefined) : undefined))
-      // ponytail: a watch-only account exports the nonce prepared now, so two queued requests share one; the second fails to broadcast, and the dapp can ask again
-      const offline = { from: address!, origin, transaction: serializeTransaction(await unsigned(network, address!, request, false)) }
+      // ponytail: a watch-only account's nonce is fixed now, so one exported before another was broadcast shares its nonce; the second is refused (sendSigned), and the dapp can ask again
+      const nonce = await watchedAddresses().then((all) => (all.includes(address!) ? nextNonce(network, address!) : undefined)).catch(() => undefined) // locked, or something's in the way (sendSigned)
+      const offline = { from: address!, origin, transaction: serializeTransaction(unsigned(request, nonce)) }
       const detail = (r: typeof request, f: bigint) => ({ to: r.to ?? null, value: formatEther(r.value ?? 0n), fee: formatEther(f), data: r.data ?? '0x' })
       const result = await ask(detail(request, fee), summary, summary?.danger, offline)
       const signed = await elsewhere(offline, result)
-      let hash: `0x${string}`
-      if (signed) hash = await broadcast(network, signed, origin)
-      else for (let p = { request, fee }, tries = 0; ; ) {
-        try { hash = await send(network, await sign(), p.request, origin); break } catch (e) {
+      let sent: Outcome
+      if (signed) sent = await sendSigned(network, signed, { site: origin })
+      else for (let p: { request: typeof request; fee: bigint; replaces?: number } = { request, fee }, tries = 0; ; ) {
+        try { sent = await send(network, await sign(), p, origin); break } catch (e) {
           // Refused for its fee (something already waits at this nonce, or fees went up): offered again at fees that work
           // now, which you approve (or don't) first.
           const why = feeRefusal(e)
           if (!why || ++tries > 3) throw e
-          p = await refee(network, p, why === 'replace')
+          p = await refee(network, p, refusedAt(e))
           await ask(detail(p.request, p.fee), REFEE[why])
         }
       }
-      mined(network, hash).catch(() => {})
-      if (signed) void keepExported(requestText(offline), false) // no longer waiting on the wallet's home screen
-      return hash
+      mined(network, sent.hash).catch(() => {})
+      // No longer waiting on the wallet's home screen, unless it may have to be broadcast again.
+      if (signed) void keepExported(requestText(offline), !!sent.unsure)
+      // Also when unsure: a site told it failed would have you pay again.
+      return sent.hash
     }
   }
 

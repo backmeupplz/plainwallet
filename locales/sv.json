@@ -390,5 +390,7 @@
   "Sent": "Skickad",
   "Cancel: a transfer of nothing to yourself at the same nonce, for a higher fee. If it is included first, the original never happens.": "Avbryt: en överföring av ingenting till dig själv med samma nonce, mot en högre avgift. Kommer den med först blir den ursprungliga aldrig av.",
   "Speed up: the same transaction again at its nonce, for a higher fee. Whichever one is included first counts.": "Snabba upp: samma transaktion igen med sin nonce, mot en högre avgift. Den som kommer med först gäller.",
-  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Den här plånboken har inte skickat något än. Transaktioner den skickar från och med nu visas här, sparade bara på den här enheten."
+  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Den här plånboken har inte skickat något än. Transaktioner den skickar från och med nu visas här, sparade bara på den här enheten.",
+  "Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.": "En annan transaktion från det här kontot väntar redan med nonce {nonce}. Kassera den här och skicka den igen.",
+  "The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again.": "Nätverket har inte bekräftat att det fått transaktionen: den kan ha skickats eller inte. Titta under Transaktioner innan du skickar den igen."
 }

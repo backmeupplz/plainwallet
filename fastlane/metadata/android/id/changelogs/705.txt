@@ -1,0 +1,1 @@
+Pengiriman lebih aman: koneksi yang terputus tidak lagi mudah membuat Anda membayar dua kali, dan jika transaksi sebelumnya mungkin masih menunggu, dompet bertanya sebelum menggantikannya.

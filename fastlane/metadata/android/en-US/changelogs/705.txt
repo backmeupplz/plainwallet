@@ -1,0 +1,1 @@
+Safer sending: a lost connection no longer makes it easy to pay twice, and if an earlier transaction may still be waiting, the wallet asks before replacing it.

@@ -1,0 +1,1 @@
+Gửi an toàn hơn: mất kết nối không còn dễ khiến bạn trả tiền hai lần, và nếu một giao dịch trước đó có thể vẫn đang chờ, ví sẽ hỏi trước khi thay thế.

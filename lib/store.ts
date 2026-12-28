@@ -224,6 +224,8 @@ const editSent = (edit: (list: Sent[]) => Sent[]) => navigator.locks.request('se
   await browser.storage.local.set({ sent: edit(await sentTxs()).slice(-100) })
 })
 export const keepSent = (entry: Sent) => editSent((list) => [...list.filter((x) => x.raw !== entry.raw), entry])
+/** The network refused it, so it was never sent. */
+export const dropSent = (raw: string) => editSent((list) => list.filter((x) => x.raw !== raw))
 /** Once a transaction's fate is known it stays known, so the list doesn't ask the network about it again. */
 export const settleSent = (raw: string, done: NonNullable<Sent['done']>) => editSent((list) => list.map((x) => (x.raw === raw ? { ...x, done } : x)))
 

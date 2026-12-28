@@ -411,5 +411,7 @@
   "Sent": "Sent",
   "Cancel: a transfer of nothing to yourself at the same nonce, for a higher fee. If it is included first, the original never happens.": "Cancel: a transfer of nothing to yourself at the same nonce, for a higher fee. If it is included first, the original never happens.",
   "Speed up: the same transaction again at its nonce, for a higher fee. Whichever one is included first counts.": "Speed up: the same transaction again at its nonce, for a higher fee. Whichever one is included first counts.",
-  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device."
+  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.",
+  "Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.": "Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.",
+  "The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again.": "The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again."
 }

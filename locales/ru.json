@@ -390,5 +390,7 @@
   "Sent": "Отправлена",
   "Cancel: a transfer of nothing to yourself at the same nonce, for a higher fee. If it is included first, the original never happens.": "Отмена: перевод нуля самому себе с тем же nonce за более высокую комиссию. Если он попадёт в блок первым, исходная транзакция не выполнится.",
   "Speed up: the same transaction again at its nonce, for a higher fee. Whichever one is included first counts.": "Ускорение: та же транзакция ещё раз с тем же nonce за более высокую комиссию. Засчитается та, что попадёт в блок первой.",
-  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Этот кошелёк пока ничего не отправлял. Транзакции, отправленные с этого момента, появятся здесь и будут храниться только на этом устройстве."
+  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Этот кошелёк пока ничего не отправлял. Транзакции, отправленные с этого момента, появятся здесь и будут храниться только на этом устройстве.",
+  "Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.": "Другая транзакция с этого аккаунта уже ждёт с nonce {nonce}. Удалите эту и отправьте её заново.",
+  "The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again.": "Сеть не подтвердила, что получила эту транзакцию: возможно, она отправлена, а возможно, и нет. Проверьте раздел «Транзакции», прежде чем отправлять её снова."
 }

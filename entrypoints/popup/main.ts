@@ -1,5 +1,5 @@
 import { encodeFunctionData, erc20Abi, formatEther, formatUnits, getAddress, isAddress, keccak256, parseEther, parseTransaction, recoverTransactionAddress, serializeTransaction, zeroAddress } from 'viem'
-import { balances, broadcast, feeRefusal, mined, prepare, refee, replacement, send, sentStatus, simulate, tokenInfo, unsigned, type Simulation } from '@/lib/chain'
+import { balances, broadcast, feeRefusal, mined, nextNonce, prepare, refee, refusedAt, replacement, send, sendSigned, sentStatus, simulate, tokenInfo, unsigned, type Outcome, type Simulation } from '@/lib/chain'
 import { describeCall, foreignSignIn, parseAddress, parseAmount, signedView, spenderOf } from '@/lib/describe'
 import { analyze, type Subject, type Verdict } from '@/lib/jev'
 import { lookup, type Level, type Lookup, type Party } from '@/lib/lookup'
@@ -537,23 +537,24 @@ function txRows(s: State, tx: ReturnType<typeof parseTransaction>) {
   ] as Row[] }
 }
 /** After a broadcast: the hash, then whether it made it. Waited for outside run(): the dialog stays closable. */
-function submitted(content: HTMLElement, network: Network, from: string, hash: `0x${string}`) {
-  const status = h('strong', { className: 'pending' }, t('Submitted, waiting for it to be included…'))
-  content.replaceChildren(status, h('p', { className: 'mono' }, hash), h('button', { onclick: copy(hash) }, t('Copy hash')),
+function submitted(content: HTMLElement, network: Network, from: string, { hash, unsure }: Outcome) {
+  const status = h('strong', { className: unsure ? 'warn' : 'pending' }, unsure ? t('The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again.') : t('Submitted, waiting for it to be included…'))
+  content.replaceChildren(status, ...(unsure ? [h('p', {}, `${t('RPC error')}: ${unsure}`)] : []), h('p', { className: 'mono' }, hash), h('button', { onclick: copy(hash) }, t('Copy hash')),
     h('button', { className: 'primary', onclick: () => openDebank(from) }, t('View on DeBank')))
   void mined(network, hash).then(
     (receipt) => {
+      if (receipt.transactionHash !== hash) return Object.assign(status, { className: '', textContent: t('Replaced or dropped') })
       if (receipt.status !== 'success')
         return Object.assign(status, { className: 'stamp', textContent: t('Failed. The transaction was included but reverted; only the fee was spent.') })
       Object.assign(status, { className: '', textContent: t('Confirmed. The transaction succeeded.') })
       // Closed by you, not by the wallet locking (which closes every dialog).
       content.closest('dialog')?.addEventListener('close', async () => { if (await isUnlocked()) extras.confirmed() })
     },
-    () => Object.assign(status, { className: '', textContent: t('Not included after 10 minutes. Check it on DeBank.') }))
+    () => unsure || Object.assign(status, { className: '', textContent: t('Not included after 10 minutes. Check it on DeBank.') }))
 }
 /** A transaction exported from a watch-only account: out to the device with the key, back in, broadcast. */
 function exportedTx(s: State, content: HTMLElement, run: ReturnType<typeof modal>['run'], text: string) {
-  const request = parseRequest(text) as { from: `0x${string}`; transaction: `0x${string}` }
+  const request = parseRequest(text) as { from: `0x${string}`; transaction: `0x${string}`; replaces?: true }
   const tx = parseTransaction(request.transaction)
   const { rows, summary } = txRows(s, tx)
   const back = responseIn()
@@ -564,9 +565,9 @@ function exportedTx(s: State, content: HTMLElement, run: ReturnType<typeof modal
     decide(t('Discard'), run(() => keepExported(text, false)), consent(t('Broadcast'), run(async () => {
       const network = s.networks.find((n) => n.id === tx.chainId)
       if (!network) throw new Error(t('Add chain {id} under networks to broadcast this', { id: tx.chainId! }))
-      const hash = await broadcast(network, await checkResponse(request, back.box.value))
-      await keepExported(text, false)
-      submitted(content, network, request.from, hash)
+      const sent = await sendSigned(network, await checkResponse(request, back.box.value), request)
+      if (!sent.unsure) await keepExported(text, false) // otherwise still there to broadcast again
+      submitted(content, network, request.from, sent)
     }, false))))
 }
 function waitingDialog(s: State) {
@@ -958,23 +959,26 @@ function sendDialog(s: State, network: Network, tokens: Token[]) {
       ? { to: token.address, data: encodeFunctionData({ abi: erc20Abi, functionName: 'transfer', args: [recipient, value] }) }
       : { to: recipient, value }))
     // `refused`: why the network turned down the last try's fee, which this one raises to what works now.
-    function show(prepared: Awaited<ReturnType<typeof prepare>>, refused?: 'replace' | 'fees') {
+    function show(prepared: Awaited<ReturnType<typeof prepare>> & { replaces?: number }, refused?: 'replace' | 'fees') {
       const { request, fee } = prepared
       const watch = watching.has(from)
       const confirm = consent(watch ? t('Export to sign') : t('Send'), run(async () => {
+        const again = async (e: unknown) => {
+          const why = feeRefusal(e)
+          if (!why) throw e
+          return show(await refee(network, prepared, refusedAt(e)), why)
+        }
         if (watch) {
+          let nonce
+          try { nonce = prepared.replaces ?? await nextNonce(network, from) } catch (e) { return again(e) }
           // Kept right away: a toolbar popup closes as soon as you switch to anything else.
-          const text = requestText({ from, transaction: serializeTransaction(await unsigned(network, from, request)) })
+          const text = requestText({ from, transaction: serializeTransaction(unsigned(request, nonce)), ...(prepared.replaces != null && { replaces: true as const }) })
           await keepExported(text, true)
           return exportedTx(s, content, run, text)
         }
-        let hash
-        try { hash = await send(network, await signer(index, from), request) } catch (e) {
-          const why = feeRefusal(e)
-          if (!why) throw e
-          return show(await refee(network, prepared, why === 'replace'), why)
-        }
-        submitted(content, network, from, hash)
+        let sent
+        try { sent = await send(network, await signer(index, from), prepared) } catch (e) { return again(e) }
+        submitted(content, network, from, sent)
       }, false))
       content.replaceChildren(
         ...(refused ? [h('p', { className: 'callout warn', role: 'alert' }, refused === 'replace'

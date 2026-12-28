@@ -4,8 +4,9 @@ import { getAddress, isAddress, parseTransaction, recoverTransactionAddress, ser
 import { problem } from './i18n.ts'
 
 type Hex = `0x${string}`
-/** `origin`: the site that asked, as the online device saw it. */
-export type OfflineRequest = { from: Hex; origin?: string } & ({ transaction: Hex } | { message: string | { raw: Hex } } | { typedData: any })
+/** `origin`: the site that asked, as the online device saw it. `replaces`: you agreed that it takes the place of a waiting
+ * transaction; only for the device that exported it. */
+export type OfflineRequest = { from: Hex; origin?: string; replaces?: true } & ({ transaction: Hex } | { message: string | { raw: Hex } } | { typedData: any })
 
 export const requestText = (r: OfflineRequest) => JSON.stringify({ plainwallet: 'sign', ...r })
 
@@ -14,7 +15,7 @@ export function parseRequest(text: string): OfflineRequest {
   let r
   try { r = JSON.parse(text.trim()) } catch {}
   if (r?.plainwallet !== 'sign' || typeof r.from !== 'string' || !isAddress(r.from)) throw problem('This isn’t a Plain Wallet signing request')
-  const base = { from: getAddress(r.from), ...(typeof r.origin === 'string' && { origin: r.origin }) }
+  const base = { from: getAddress(r.from), ...(typeof r.origin === 'string' && { origin: r.origin }), ...(r.replaces === true && { replaces: true as const }) }
   const kinds = ['transaction', 'message', 'typedData'].filter((k) => k in r)
   if (kinds.length !== 1) throw problem('This isn’t a Plain Wallet signing request')
   if ('transaction' in r) {

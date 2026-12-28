@@ -390,5 +390,7 @@
   "Sent": "送信日時",
   "Cancel: a transfer of nothing to yourself at the same nonce, for a higher fee. If it is included first, the original never happens.": "キャンセル：同じ nonce で自分宛てに 0 を送る取引を、より高い手数料で送ります。こちらが先に取り込まれれば、元の取引は実行されません。",
   "Speed up: the same transaction again at its nonce, for a higher fee. Whichever one is included first counts.": "高速化：同じトランザクションを同じ nonce で、より高い手数料でもう一度送ります。先に取り込まれた方が有効になります。",
-  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "このウォレットからはまだ何も送信していません。今後送信するトランザクションはここに表示され、この端末にのみ保存されます。"
+  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "このウォレットからはまだ何も送信していません。今後送信するトランザクションはここに表示され、この端末にのみ保存されます。",
+  "Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.": "このアカウントの別のトランザクションがすでに nonce {nonce} で待機しています。これを破棄して、もう一度送信してください。",
+  "The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again.": "ネットワークがこのトランザクションを受け取ったことを確認できていません。送信された可能性も、されていない可能性もあります。もう一度送信する前に「トランザクション」を確認してください。"
 }

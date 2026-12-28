@@ -390,5 +390,7 @@
   "Sent": "Verstuurd",
   "Cancel: a transfer of nothing to yourself at the same nonce, for a higher fee. If it is included first, the original never happens.": "Annuleren: een overboeking van niets naar jezelf met dezelfde nonce, voor een hogere vergoeding. Wordt die eerst opgenomen, dan gebeurt de oorspronkelijke nooit.",
   "Speed up: the same transaction again at its nonce, for a higher fee. Whichever one is included first counts.": "Versnellen: dezelfde transactie opnieuw met haar nonce, voor een hogere vergoeding. Welke het eerst wordt opgenomen, telt.",
-  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Deze wallet heeft nog niets verstuurd. Transacties die hij vanaf nu verstuurt, verschijnen hier, alleen op dit apparaat bewaard."
+  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Deze wallet heeft nog niets verstuurd. Transacties die hij vanaf nu verstuurt, verschijnen hier, alleen op dit apparaat bewaard.",
+  "Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.": "Een andere transactie van dit account wacht al met nonce {nonce}. Gooi deze weg en verzend hem opnieuw.",
+  "The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again.": "Het netwerk heeft niet bevestigd dat het deze transactie heeft ontvangen: misschien is ze verzonden, misschien niet. Kijk bij Transacties voordat je haar opnieuw verzendt."
 }

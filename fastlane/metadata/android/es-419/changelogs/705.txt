@@ -1,0 +1,1 @@
+Envíos más seguros: una conexión perdida ya no hace que sea fácil pagar dos veces y, si es posible que una transacción anterior siga en espera, la billetera pregunta antes de reemplazarla.

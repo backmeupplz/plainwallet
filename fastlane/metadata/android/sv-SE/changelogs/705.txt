@@ -1,0 +1,1 @@
+Säkrare att skicka: en tappad anslutning leder inte längre lika lätt till dubbel betalning, och om en tidigare transaktion kanske fortfarande väntar frågar plånboken innan den ersätts.

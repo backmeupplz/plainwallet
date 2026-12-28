@@ -425,5 +425,7 @@
   "Sent": "Надіслано",
   "Cancel: a transfer of nothing to yourself at the same nonce, for a higher fee. If it is included first, the original never happens.": "Скасування: переказ нуля самому собі з тим самим nonce за вищу комісію. Якщо він потрапить у блок першим, початкова транзакція не відбудеться.",
   "Speed up: the same transaction again at its nonce, for a higher fee. Whichever one is included first counts.": "Пришвидшення: та сама транзакція ще раз із тим самим nonce за вищу комісію. Зарахується та, що потрапить у блок першою.",
-  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Цей гаманець ще нічого не надсилав. Транзакції, надіслані відтепер, з’являться тут і зберігатимуться лише на цьому пристрої."
+  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "Цей гаманець ще нічого не надсилав. Транзакції, надіслані відтепер, з’являться тут і зберігатимуться лише на цьому пристрої.",
+  "Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.": "Інша транзакція з цього акаунта вже чекає з nonce {nonce}. Відкиньте цю й надішліть її ще раз.",
+  "The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again.": "Мережа не підтвердила, що отримала цю транзакцію: можливо, її надіслано, а можливо, й ні. Перевірте розділ «Транзакції», перш ніж надсилати її знову."
 }

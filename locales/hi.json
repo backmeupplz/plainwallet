@@ -411,5 +411,7 @@
   "Sent": "भेजा गया",
   "Cancel: a transfer of nothing to yourself at the same nonce, for a higher fee. If it is included first, the original never happens.": "रद्द करें: उसी nonce पर ज़्यादा शुल्क देकर खुद को शून्य राशि भेजना। अगर यह पहले शामिल हुआ, तो मूल लेन-देन कभी नहीं होगा।",
   "Speed up: the same transaction again at its nonce, for a higher fee. Whichever one is included first counts.": "तेज़ करें: वही लेन-देन उसी nonce पर ज़्यादा शुल्क के साथ दोबारा। जो पहले शामिल होगा, वही मान्य होगा।",
-  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "इस वॉलेट से अभी तक कुछ नहीं भेजा गया। अब से भेजे गए लेन-देन यहाँ दिखेंगे, केवल इस डिवाइस पर रखे गए।"
+  "Nothing sent from this wallet yet. Transactions it sends from now on show up here, kept only on this device.": "इस वॉलेट से अभी तक कुछ नहीं भेजा गया। अब से भेजे गए लेन-देन यहाँ दिखेंगे, केवल इस डिवाइस पर रखे गए।",
+  "Another transaction from this account is already waiting at nonce {nonce}. Discard this one and send it again.": "इस खाते का एक और लेन-देन nonce {nonce} पर पहले से इंतज़ार कर रहा है। इसे हटाएँ और फिर से भेजें।",
+  "The network hasn’t confirmed that it got this transaction: it may or may not have been sent. Check Transactions before you send it again.": "नेटवर्क ने पुष्टि नहीं की है कि उसे यह लेन-देन मिला: हो सकता है यह भेजा गया हो, हो सकता है नहीं। इसे फिर से भेजने से पहले “लेन-देन” देखें।"
 }
